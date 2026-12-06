@@ -1,0 +1,14 @@
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+captures/
+*.apk
+*.aab
+
+# Signing keys never go in the repo
+*.jks
+*.keystore
+keystore.properties

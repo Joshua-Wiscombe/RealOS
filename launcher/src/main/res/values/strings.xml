@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RealOS</string>
+    <string name="now_playing_access">Lets the RealOS home screen show what other apps are playing.</string>
+</resources>
