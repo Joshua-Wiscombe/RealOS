@@ -39,7 +39,18 @@ adb install -r launcher/build/outputs/apk/release/launcher-release.apk
 
 ### Make it the home screen
 
-Open RealOS and choose **Make it home**. Android asks you to confirm. After that, the remote's Home button opens RealOS.
+Open RealOS and choose **Make it home**. Android asks you to confirm.
+
+Google TV still sends the remote's Home button to its own home screen, whatever the default is. RealOS has a small accessibility service, **RealOS Home button and quick panel**, that takes Home first and opens RealOS instead. Turn it on once over adb (this replaces any other accessibility services you have on):
+
+```sh
+adb shell settings put secure enabled_accessibility_services app.realos.tv/app.realos.launcher.RemoteWatch
+adb shell settings put secure accessibility_enabled 1
+```
+
+### Quick panel
+
+Hold Home, or press the remote's star button, from any app. A glass panel opens on the right, over whatever is playing, with the time, Now Playing, and Wi-Fi, Display & sound, Bluetooth pairing, Screensaver, Apps, Live TV settings, Accessibility and all settings. Back or the star button closes it. This takes over the star button, so a shortcut you set on it in Google TV stops working.
 
 ### Now Playing
 

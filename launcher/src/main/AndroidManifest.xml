@@ -48,6 +48,32 @@
             </intent-filter>
         </activity>
 
+        <!-- The quick panel, over whatever app is on screen. -->
+        <activity
+            android:name=".PanelActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:taskAffinity="app.realos.tv.panel"
+            android:theme="@style/Theme.RealOS.Panel" />
+
+        <!-- Takes the remote's Home and star buttons. Switched on once over adb, see the README. -->
+        <service
+            android:name=".RemoteWatch"
+            android:description="@string/remote_watch_desc"
+            android:exported="true"
+            android:label="@string/remote_watch_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/remote_watch" />
+        </service>
+
         <!-- Does nothing itself: holding notification access is what lets the home screen read other apps' media sessions. -->
         <service
             android:name=".MediaListener"

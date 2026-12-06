@@ -27,6 +27,7 @@ class LauncherActivity : StreamActivity() {
         // Added before Compose's handlers, so it only runs when nothing on screen wants Back: a home screen never closes.
         onBackPressedDispatcher.addCallback(this) {}
         super.onCreate(savedInstanceState)
+        openTab(intent)
     }
 
     @Composable
@@ -49,6 +50,18 @@ class LauncherActivity : StreamActivity() {
             model.closePlayer()
             model.go(Tab.HOME)
         }
+        openTab(intent)
+    }
+
+    /** The quick panel's Apps and Live TV settings tiles land on that page. */
+    private fun openTab(intent: Intent?) {
+        val tab = intent?.getStringExtra(EXTRA_TAB)?.let { name -> Tab.entries.firstOrNull { it.name == name } } ?: return
+        model.closePlayer()
+        model.open(tab)
+    }
+
+    companion object {
+        const val EXTRA_TAB = "app.realos.tab"
     }
 
     override fun onResume() {

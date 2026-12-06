@@ -146,7 +146,7 @@ private fun MakeHomeCard() {
 }
 
 @Composable
-private fun NowPlayingCard(playing: Playing) {
+fun NowPlayingCard(playing: Playing) {
     val ctx = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Focusable({ playing.open(ctx) }, Modifier.width(300.dp).height(82.dp), shape = CardShape, scale = 1.04f) {
