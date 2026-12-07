@@ -1,73 +1,106 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
 package app.realos.launcher
 
 import android.text.format.DateFormat
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.realos.stream.AppModel
 import app.realos.stream.Phase
-import app.realos.stream.Tab
 import app.realos.stream.ui.C
+import app.realos.stream.ui.ContinueWatchingSection
 import app.realos.stream.ui.Dims
 import app.realos.stream.ui.Focusable
 import app.realos.stream.ui.Ico
-import app.realos.stream.ui.NestedRows
 import app.realos.stream.ui.Pill
 import app.realos.stream.ui.PillButton
-import app.realos.stream.ui.Spinner
 import app.realos.stream.ui.Txt
 import app.realos.stream.ui.VSpace
 import app.realos.stream.ui.glass
-import app.realos.stream.ui.tryFocus
+import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
-import java.util.Calendar
 import java.util.Date
 
 private val CardShape = RoundedCornerShape(22.dp)
+private const val WALLPAPER_MS = 30_000L
 
-/** Home's rows under the hero: the switch-to-RealOS card (until it's the home app), Now Playing, then apps. */
-fun LazyListScope.homeRows(apps: AppsModel, nowPlaying: NowPlayingModel, rows: BringIntoViewSpec) {
-    if (!apps.isHome) item(key = "make-home") { NestedRows(rows) { MakeHomeCard() } }
-    if (apps.all.isNotEmpty() || nowPlaying.current != null) item(key = "apps") { NestedRows(rows) { AppsShelf(apps, nowPlaying.current) } }
+/** RealOS's Home: a photo with the time on it, then Continue Watching and your apps. Search and the IPTV pages are on the nav either side. */
+@Composable
+fun HomeScreen(model: AppModel, apps: AppsModel, nowPlaying: NowPlayingModel) {
+    Box(Modifier.fillMaxSize()) {
+        Wallpaper()
+        Column(Modifier.fillMaxSize().padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // The clock takes the room the rows leave: huge on its own, smaller once Continue Watching is there too.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = Dims.contentTop), contentAlignment = Alignment.Center) {
+                Clock(big = (maxHeight.value * 0.6f).coerceAtMost(132f).sp)
+            }
+            if (!apps.isHome) MakeHomeCard()
+            if (model.phase == Phase.Ready && model.continueWatching.isNotEmpty()) ContinueWatchingSection(model)
+            if (apps.all.isNotEmpty() || nowPlaying.current != null) AppsShelf(apps, nowPlaying.current)
+        }
+    }
+}
+
+/**
+ * The photos in assets/wallpapers, a new one every half minute. They're kept out of the repo (see the README);
+ * with none there Home sits on the plain RealOS background.
+ */
+@Composable
+private fun Wallpaper() {
+    val ctx = LocalContext.current
+    val photos = remember { ctx.assets.list("wallpapers").orEmpty().sorted().map { "file:///android_asset/wallpapers/$it" } }
+    if (photos.isEmpty()) return
+    var i by remember { mutableIntStateOf(0) }
+    LaunchedEffect(photos) {
+        while (true) {
+            delay(WALLPAPER_MS)
+            i = (i + 1) % photos.size
+        }
+    }
+    Crossfade(photos[i], animationSpec = tween(1500), label = "wallpaper") {
+        AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+    // A little darker all over so white text reads on a bright sky, and darker still behind the rows.
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.15f), 0.3f to Color.Black.copy(alpha = 0.15f), 1f to Color.Black.copy(alpha = 0.8f))))
 }
 
 /** "Your apps" as glass tiles, with what's playing pinned on the right. */
@@ -87,41 +120,6 @@ private fun AppsShelf(apps: AppsModel, playing: Playing?) {
                 Box(Modifier.padding(end = 14.dp).size(1.dp, 56.dp).background(C.hairline))
                 NowPlayingCard(playing)
                 Spacer(Modifier.width(Dims.gutter))
-            }
-        }
-    }
-}
-
-/** Home's top while there's no IPTV library: the time, a greeting, and the way into Live TV. */
-@Composable
-fun Welcome(model: AppModel) {
-    val now = rememberNow()
-    val hour = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
-    val greeting = when (hour) {
-        in 5..11 -> "Good morning"
-        in 12..17 -> "Good afternoon"
-        else -> "Good evening"
-    }
-    Column(Modifier.fillMaxWidth().padding(start = Dims.gutter, end = Dims.gutter, top = Dims.contentTop + 40.dp, bottom = 10.dp)) {
-        Txt(greeting + ".", 46.sp, weight = FontWeight.Bold, spacing = (-1).sp)
-        VSpace(6.dp)
-        when (model.phase) {
-            Phase.SignedOut -> {
-                Txt("Your apps are below. Add your IPTV provider to bring Live TV, movies and series into RealOS.", 14.sp, color = C.dim)
-                VSpace(18.dp)
-                // The button only appears once the app knows there's no provider, after the page first took focus.
-                val setUp = remember { FocusRequester() }
-                LaunchedEffect(Unit) { withFrameNanos { }; setUp.tryFocus() }
-                PillButton("Set up Live TV", { model.open(Tab.LIVE) }, kind = Pill.Gold, icon = Icons.Filled.LiveTv, focusRequester = setUp)
-            }
-            is Phase.Failed -> {
-                Txt("Live TV couldn't load. Open it to try again.", 14.sp, color = C.dim)
-                VSpace(18.dp)
-                PillButton("Open Live TV", { model.open(Tab.LIVE) }, icon = Icons.Filled.LiveTv)
-            }
-            else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Spinner(size = 16.dp)
-                Txt(model.loadingStep.ifEmpty { "Getting Live TV ready…" }, 14.sp, color = C.dim)
             }
         }
     }
@@ -170,22 +168,27 @@ fun NowPlayingCard(playing: Playing) {
         }
         Focusable({ playing.toggle() }, Modifier.size(46.dp), shape = RoundedCornerShape(23.dp), scale = 1.1f) {
             Box(Modifier.glass(RoundedCornerShape(23.dp)).size(46.dp), contentAlignment = Alignment.Center) {
-                Ico(if (playing.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, androidx.compose.ui.graphics.Color.White, 24.dp)
+                Ico(if (playing.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, Color.White, 24.dp)
             }
         }
     }
 }
 
-/** The time and date in the corner, in the TV's 12/24-hour setting. */
+/** The time and date in the TV's 12/24-hour setting: small in the corner, or at size [big] in the middle of Home. */
 @Composable
-fun Clock() {
+fun Clock(big: TextUnit? = null) {
     val ctx = LocalContext.current
     val now = rememberNow()
     val time = DateFormat.format(if (DateFormat.is24HourFormat(ctx)) "H:mm" else "h:mm", now).toString()
-    val date = DateFormat.format("EEE, MMM d", Date(now)).toString()
-    Column(horizontalAlignment = Alignment.End) {
-        Txt(time, 34.sp, weight = FontWeight.Light, spacing = (-1).sp, lineHeight = 36.sp)
-        Txt(date, 12.sp, weight = FontWeight.Medium, color = C.cream)
+    val date = DateFormat.format(if (big != null) "EEEE, MMMM d" else "EEE, MMM d", Date(now)).toString()
+    Column(horizontalAlignment = if (big != null) Alignment.CenterHorizontally else Alignment.End) {
+        if (big != null) {
+            Txt(time, big, weight = if (big.value >= 90) FontWeight.Thin else FontWeight.Light, spacing = big * -0.03f, lineHeight = big)
+            Txt(date, (big.value * 0.15f).coerceAtLeast(15f).sp, weight = FontWeight.Medium)
+        } else {
+            Txt(time, 34.sp, weight = FontWeight.Light, spacing = (-1).sp, lineHeight = 36.sp)
+            Txt(date, 12.sp, weight = FontWeight.Medium, color = C.cream)
+        }
     }
 }
 

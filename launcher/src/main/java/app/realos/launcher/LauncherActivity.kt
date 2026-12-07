@@ -34,8 +34,7 @@ class LauncherActivity : StreamActivity() {
     override fun Screen(model: AppModel) {
         val parts = remember {
             LauncherParts(
-                welcome = { Welcome(it) },
-                homeRows = { rows -> homeRows(apps, nowPlaying, rows) },
+                home = { HomeScreen(it, apps, nowPlaying) },
                 apps = { AppsPage(apps) },
                 corner = { Clock() },
             )

@@ -69,7 +69,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.realos.stream.AppModel
-import app.realos.stream.Phase
 import app.realos.stream.Tab
 import app.realos.stream.data.Browsable
 import app.realos.stream.data.Category
@@ -84,6 +83,7 @@ import kotlinx.coroutines.flow.first
 
 @Composable
 fun HomePage(model: AppModel) {
+    LocalLauncher.current?.let { return it.home(model) }
     val featured = remember(model.library, model.hiddenCategories, model.hideAdult) { model.featured(Tab.HOME) }
     val movies = model.recentMovies
     val series = model.recentSeries
@@ -94,18 +94,12 @@ fun HomePage(model: AppModel) {
         (0 until maxOf(m.size, s.size)).flatMap { listOfNotNull(m.getOrNull(it), s.getOrNull(it)) }
     }
     var heroFocused by remember { mutableStateOf(false) }
-    // In RealOS, Home is the TV's home screen: it has the launcher's rows, and works without an IPTV library.
-    val launcher = LocalLauncher.current
-    val iptv = model.phase == Phase.Ready
     HeroScroll({ heroFocused }) { rows ->
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             item(key = "hero") {
-                if (launcher != null && !iptv) NestedRows(rows) { launcher.welcome(model) }
-                else if (featured.isEmpty()) Spacer(Modifier.height(Dims.contentTop + 6.dp))
+                if (featured.isEmpty()) Spacer(Modifier.height(Dims.contentTop + 6.dp))
                 else NestedRows(rows) { FeaturedHero(model, featured, Modifier.onFocusChanged { heroFocused = it.hasFocus }) }
             }
-            launcher?.homeRows?.invoke(this, rows)
-            if (!iptv) return@LazyColumn
             item(key = "continue") { NestedRows(rows) { ContinueWatchingSection(model) } }
             item(key = "channels") { NestedRows(rows) { ChannelsSection(model) } }
             val picked = model.pickedForYou

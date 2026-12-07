@@ -60,6 +60,10 @@ To show what other apps are playing, RealOS needs notification access. Google TV
 adb shell cmd notification allow_listener app.realos.tv/app.realos.launcher.MediaListener
 ```
 
+### Wallpapers
+
+Home is kept calm: a photo with the time on it, then Continue Watching and your apps. Search is to the left on the bar, and Live TV, movies and series are to the right. Home shows the photos in `launcher/src/main/assets/wallpapers/`, a new one every 30 seconds. That folder is kept out of the repo, so add your own landscape JPEGs (1920×1080 is plenty) before you build. Without any, Home uses the plain dark background.
+
 ## Try it without a provider
 
 `tools/mock-xtream.py` is a pretend Xtream Codes server with made-up channels, movies and series that play public sample videos:

@@ -326,7 +326,7 @@ private fun Main(model: AppModel) {
                 NavPill(model, navReqs, onDown = { if (pageMemory.last?.tryFocus() != true) pageMemory.root.tryFocus() }) { navFocused = it }
             }
             LocalLauncher.current?.let { launcher ->
-                if (!liveFull && !vodOpen) Box(Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = Dims.gutter)) { launcher.corner() }
+                if (!liveFull && !vodOpen && model.tab != Tab.HOME) Box(Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = Dims.gutter)) { launcher.corner() }
             }
             model.detail?.let { DetailOverlay(model, it, detailMemory) }
             if (model.showProfiles) ProfilePicker(model, profileMemory)

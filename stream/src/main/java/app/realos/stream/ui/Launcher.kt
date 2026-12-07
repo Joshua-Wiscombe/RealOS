@@ -4,7 +4,6 @@ package app.realos.stream.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -19,13 +18,11 @@ import app.realos.stream.AppModel
  * checks [LocalLauncher] and looks exactly as before when it's null.
  */
 class LauncherParts(
-    /** Shown on Home in place of the featured hero while there's no IPTV library (signed out or loading). */
-    val welcome: @Composable (AppModel) -> Unit,
-    /** Rows added to Home right under the hero: apps, Now Playing. */
-    val homeRows: LazyListScope.(rows: androidx.compose.foundation.gestures.BringIntoViewSpec) -> Unit,
+    /** The Home page. RealOS keeps it calm: a wallpaper, the time, Continue Watching and apps. The IPTV shelves are a tab away. */
+    val home: @Composable (AppModel) -> Unit,
     /** The Apps page. */
     val apps: @Composable (AppModel) -> Unit,
-    /** Drawn in the top right corner, beside the nav (the clock). */
+    /** Drawn in the top right corner, beside the nav (the clock). Home has its own big one instead. */
     val corner: @Composable () -> Unit,
 )
 
