@@ -104,13 +104,13 @@ fun HomePage(model: AppModel) {
             item(key = "channels") { NestedRows(rows) { ChannelsSection(model) } }
             val picked = model.pickedForYou
             if (picked.isNotEmpty()) item(key = "picked") {
-                NestedRows(rows) { MediaRow("picked for you", picked, { it.key }, subtitle = "based on what you watch") { BrowsableCard(model, it) } }
+                NestedRows(rows) { MediaRow("Picked for you", picked, { it.key }, subtitle = "based on what you watch") { BrowsableCard(model, it) } }
             }
             if (movies.isNotEmpty()) item(key = "new-movies") {
-                NestedRows(rows) { MediaRow("new movies", movies.take(30), { it.key }, onSeeAll = { model.go(Tab.MOVIES) }) { BrowsableCard(model, it) } }
+                NestedRows(rows) { MediaRow("New movies", movies.take(30), { it.key }, onSeeAll = { model.go(Tab.MOVIES) }) { BrowsableCard(model, it) } }
             }
             if (series.isNotEmpty()) item(key = "new-series") {
-                NestedRows(rows) { MediaRow("new series", series.take(30), { it.key }, onSeeAll = { model.go(Tab.SERIES) }) { BrowsableCard(model, it) } }
+                NestedRows(rows) { MediaRow("New series", series.take(30), { it.key }, onSeeAll = { model.go(Tab.SERIES) }) { BrowsableCard(model, it) } }
             }
             items(shelves, key = { (movie, c) -> (if (movie) "m" else "s") + c.id }) { (movie, c) -> NestedRows(rows) { ShelfRow(model, movie, c) } }
         }
@@ -160,12 +160,12 @@ fun ContinueWatchingSection(model: AppModel) {
     val width = 196.dp
     if (items.isEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SectionHeading("continue watching", modifier = Modifier.padding(horizontal = Dims.gutter))
+            SectionHeading("Continue watching", modifier = Modifier.padding(horizontal = Dims.gutter))
             PlaceholderRow(Icons.Filled.History, "Movies and shows you watch will appear here", width * 0.75f, 84.dp,
                 Modifier.padding(start = Dims.gutter))
         }
     } else {
-        MediaRow("continue watching", items, { it.id }) { p ->
+        MediaRow("Continue watching", items, { it.id }) { p ->
             LandscapeCard(
                 p.ref.title, p.ref.subtitle?.takeIf { p.ref.kind == MediaKind.episode }, p.ref.backdrop ?: p.ref.image,
                 if (p.duration > 0) p.fraction.toFloat() else null, badge = badge(p),
@@ -188,7 +188,7 @@ fun ChannelsSection(model: AppModel) {
     val list = if (showFavourites) favourites else recent
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.padding(horizontal = Dims.gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionHeading("channels", if (showFavourites) "favourites" else "history")
+            SectionHeading("Channels", if (showFavourites) "favourites" else "history")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip("History", !showFavourites, { showFavourites = false }, count = recent.size)
                 Chip("Favourites", showFavourites, { showFavourites = true }, count = favourites.size)
@@ -203,7 +203,7 @@ fun ChannelsSection(model: AppModel) {
                 Dims.channel, 150.dp, Modifier.padding(start = Dims.gutter, top = 4.dp),
             )
         } else {
-            val title = if (showFavourites) "Favourites" else "Recently Watched"
+            val title = if (showFavourites) "Favourites" else "Recently watched"
             LazyRow(contentPadding = PaddingValues(horizontal = Dims.gutter, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 items(list, key = { it.id }) { ch ->
                     ChannelCard(model, ch, { model.play(ch, list, title) }, Modifier.width(Dims.channel))

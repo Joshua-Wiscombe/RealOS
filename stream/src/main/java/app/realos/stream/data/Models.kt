@@ -211,7 +211,7 @@ enum class Genre(val label: String, val keywords: List<String>) {
 
 /** Colours are ARGB: the tile's top and bottom gradient stops and a glow behind the icon. */
 enum class Sport(val title: String, val top: Long, val bottom: Long, val glow: Long, val keywords: List<String>) {
-    ALL("All Sports", 0xFF5C4512, 0xFF1F1708, 0xFFF2BF4D, listOf("sport", "sports")),
+    ALL("All sports", 0xFF5C4512, 0xFF1F1708, 0xFFF2BF4D, listOf("sport", "sports")),
     FOOTBALL("Football", 0xFF0D521F, 0xFF051F0D, 0xFF4DF266, listOf(
         "football", "soccer", "premier league", "epl", "laliga", "la liga", "serie a", "bundesliga",
         "ligue 1", "uefa", "champions league", "europa league", "mls", "a league", "bein", "fifa", "efl")),

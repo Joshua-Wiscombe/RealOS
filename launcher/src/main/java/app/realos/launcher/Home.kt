@@ -107,7 +107,7 @@ private fun Wallpaper() {
 @Composable
 private fun AppsShelf(apps: AppsModel, playing: Playing?) {
     Column {
-        Txt("your apps", 19.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, modifier = Modifier.padding(start = Dims.gutter))
+        Txt("Your apps", 19.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, modifier = Modifier.padding(start = Dims.gutter))
         Row(verticalAlignment = Alignment.CenterVertically) {
             LazyRow(
                 Modifier.weight(1f),
@@ -159,7 +159,7 @@ fun NowPlayingCard(playing: Playing) {
                     else Ico(Icons.Filled.MusicNote, C.gold, 28.dp)
                 }
                 Column(Modifier.weight(1f)) {
-                    Txt("NOW PLAYING · ${playing.app.uppercase()}", 9.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.gold, maxLines = 1)
+                    Txt("NOW PLAYING · ${playing.app.uppercase()}", 10.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.gold, maxLines = 1)
                     VSpace(3.dp)
                     Txt(playing.title, 16.sp, weight = FontWeight.Bold, maxLines = 1)
                     playing.artist?.let { Txt(it, 12.sp, color = C.dim, maxLines = 1) }

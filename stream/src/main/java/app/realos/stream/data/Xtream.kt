@@ -192,12 +192,12 @@ class XtreamClient(val base: String, val username: String, val password: String)
         }
 
         fun message(e: Throwable): String = when (e) {
-            is XtreamException -> e.message ?: "Something went wrong."
+            is XtreamException -> e.message ?: "Your provider sent an answer RealStream couldn't read. Try again, or check the server address."
             is SocketTimeoutException -> "The server took too long to answer."
             is UnknownHostException -> "Couldn't reach the server. Check the address, the port and your internet connection."
             is SSLException -> "The server's secure connection failed. Try the address with http:// instead of https://."
             is IOException -> "Couldn't reach the server. Check the address, the port and your internet connection."
-            else -> e.message ?: "Something went wrong."
+            else -> e.message ?: "Your provider sent an answer RealStream couldn't read. Try again, or check the server address."
         }
 
         private fun parseDate(s: String?): Long? = s?.let {

@@ -49,7 +49,7 @@ private sealed interface Shelf {
     data class Cat(val c: Category) : Shelf
 }
 
-private enum class SortOrder(val label: String) { RECENT("Recently Added"), AZ("A–Z"), RATING("Top Rated") }
+private enum class SortOrder(val label: String) { RECENT("Recently added"), AZ("A–Z"), RATING("Top rated") }
 
 @Composable
 fun MoviesPage(model: AppModel) = CatalogPage(
@@ -137,7 +137,7 @@ private fun CatalogPage(
                     }
                 }
             }
-            val tiles = listOf<Pair<Shelf, String>>(Shelf.Favourites to "FAVORITES", Shelf.Recent to "RECENTLY ADDED") +
+            val tiles = listOf<Pair<Shelf, String>>(Shelf.Favourites to "Favourites", Shelf.Recent to "Recently added") +
                 categories.map { Shelf.Cat(it) to it.name }
             items(tiles, key = { (s, _) -> if (s is Shelf.Cat) s.c.id else s.toString() }) { (s, name) ->
                 CategoryTile(
@@ -205,8 +205,8 @@ private fun CatalogPage(
 }
 
 private fun shelfTitle(s: Shelf) = when (s) {
-    Shelf.Favourites -> "Favorites"
-    Shelf.Recent -> "Recently Added"
+    Shelf.Favourites -> "Favourites"
+    Shelf.Recent -> "Recently added"
     is Shelf.Cat -> s.c.name
 }
 

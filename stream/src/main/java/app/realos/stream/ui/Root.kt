@@ -174,7 +174,7 @@ private fun SignIn(model: AppModel) {
 }
 
 @Composable
-private fun Field(text: String) = Txt(text, 9.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+private fun Field(text: String) = Txt(text, 10.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
 
 @Composable
 private fun Loading(model: AppModel) {
@@ -204,8 +204,8 @@ private fun Failure(model: AppModel, message: String) {
         Txt(message, 13.sp, color = C.dim, maxLines = 4, modifier = Modifier.width(460.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
         VSpace(18.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PillButton("Try Again", { model.retry() }, focusRequester = retryReq)
-            PillButton("Sign Out", { model.signOut() }, kind = Pill.Secondary)
+            PillButton("Try again", { model.retry() }, focusRequester = retryReq)
+            PillButton("Sign out", { model.signOut() }, kind = Pill.Secondary)
         }
     }
 }
@@ -447,7 +447,7 @@ private fun LabelledNavIcon(icon: ImageVector, label: String, selected: Boolean,
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             val tint = if (focused) C.ink else if (selected) C.cream else Color.White.copy(alpha = 0.78f)
             Ico(icon, tint, 17.dp)
-            Txt(label, 9.sp, weight = if (selected || focused) FontWeight.Bold else FontWeight.Medium, color = tint, maxLines = 1)
+            Txt(label, 10.sp, weight = if (selected || focused) FontWeight.Bold else FontWeight.Medium, color = tint, maxLines = 1)
         }
     }
 }

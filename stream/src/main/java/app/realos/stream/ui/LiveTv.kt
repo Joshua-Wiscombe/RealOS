@@ -115,7 +115,7 @@ fun LiveTvPage(model: AppModel) {
         if (model.player != null) return@LaunchedEffect
         delay(600)
         val recent = model.recentChannelList
-        if (model.player == null && recent.isNotEmpty()) model.play(recent.first(), recent, "Recently Watched", fullscreen = false)
+        if (model.player == null && recent.isNotEmpty()) model.play(recent.first(), recent, "Recently watched", fullscreen = false)
     }
     LaunchedEffect(request?.token) {
         val r = request
@@ -285,7 +285,8 @@ private fun LivePanel(
     }
 
     Column(
-        Modifier.padding(start = 16.dp, top = Dims.contentTop - 4.dp, bottom = 16.dp)
+        // RealOS's labelled bar is taller than RealStream's: start below it, not touching it.
+        Modifier.padding(start = 16.dp, top = if (LocalLauncher.current != null) Dims.contentTop + 8.dp else Dims.contentTop - 4.dp, bottom = 16.dp)
             .width(252.dp).fillMaxHeight()
             .clip(panelShape)
             .background(Color(0xFF1A1A1D).copy(alpha = 0.86f))
@@ -304,8 +305,8 @@ private fun LivePanel(
                 }
                 HSpace(10.dp)
                 Column(Modifier.weight(1f)) {
-                    Txt(list.title.uppercase(), 11.sp, weight = FontWeight.Black, spacing = 1.sp, maxLines = 1)
-                    Txt(Fmt.count(list.ids.size, "channel"), 9.sp, weight = FontWeight.SemiBold, color = C.faint)
+                    Txt(list.title, 13.sp, weight = FontWeight.Bold, maxLines = 1)
+                    Txt(Fmt.count(list.ids.size, "channel"), 10.sp, weight = FontWeight.SemiBold, color = C.faint)
                 }
             }
             val channels = remember(list, model.library) { list.ids.mapNotNull { model.library.channelById[it] } }
@@ -321,13 +322,13 @@ private fun LivePanel(
         } else {
             LazyColumn(state = listState, contentPadding = PaddingValues(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item(key = "fav") {
-                    CategoryRow("FAVORITES", model.state.favouriteChannels.size, StarMark.Gold, Register(LiveFilter.Favourites)) { openList(LiveFilter.Favourites) }
+                    CategoryRow("Favourites", model.state.favouriteChannels.size, StarMark.Gold, Register(LiveFilter.Favourites)) { openList(LiveFilter.Favourites) }
                 }
                 item(key = "recent") {
-                    CategoryRow("RECENTLY WATCHED", model.state.recentChannels.size, StarMark.None, Register(LiveFilter.Recent)) { openList(LiveFilter.Recent) }
+                    CategoryRow("Recently watched", model.state.recentChannels.size, StarMark.None, Register(LiveFilter.Recent)) { openList(LiveFilter.Recent) }
                 }
                 item(key = "all") {
-                    CategoryRow("ALL CHANNELS", model.library.channels.size, StarMark.None, Register(LiveFilter.All)) { openList(LiveFilter.All) }
+                    CategoryRow("All channels", model.library.channels.size, StarMark.None, Register(LiveFilter.All)) { openList(LiveFilter.All) }
                 }
                 items(model.liveCategories, key = { it.id }) { c ->
                     val f = LiveFilter.Cat(c.id)
@@ -392,7 +393,7 @@ private fun ChannelRow(model: AppModel, ch: LiveChannel, playing: Boolean, focus
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
                 Txt(ch.name, 11.sp, weight = FontWeight.SemiBold, color = fg, maxLines = 1)
-                Txt(now?.title ?: if (ch.number > 0) "CH ${ch.number}" else " ", 9.sp, color = fg.copy(alpha = 0.6f), maxLines = 1)
+                Txt(now?.title ?: if (ch.number > 0) "CH ${ch.number}" else " ", 10.sp, color = fg.copy(alpha = 0.6f), maxLines = 1)
             }
             if (playing) Ico(Icons.Filled.GraphicEq, if (focused) C.ink else Color(0xFF8A6A1E), 14.dp)
         }
@@ -425,7 +426,7 @@ private fun LiveOsd(model: AppModel, channelId: Int?, now: EpgEntry?, ids: List<
                 Txt(
                     listOfNotNull(if (position >= 0) "${position + 1} of ${ids.size}" else null, listTitle).joinToString(" · ") +
                         "     ▲▼ change channel   OK channel list   hold OK to favourite",
-                    9.sp, color = C.faint, maxLines = 1,
+                    10.sp, color = C.faint, maxLines = 1,
                 )
             }
         }

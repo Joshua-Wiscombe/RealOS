@@ -226,7 +226,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest, memory: FocusMemory) {
                 Txt("Can't play this", 20.sp, weight = FontWeight.Bold)
                 Txt(message, 12.sp, color = C.dim, align = androidx.compose.ui.text.style.TextAlign.Center)
                 Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton("Try Again", { engine.retry() }, focusRequester = retryReq)
+                    PillButton("Try again", { engine.retry() }, focusRequester = retryReq)
                     PillButton("Close", { model.closePlayer() }, kind = Pill.Secondary)
                 }
             }

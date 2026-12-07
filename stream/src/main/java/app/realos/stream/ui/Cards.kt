@@ -68,7 +68,7 @@ fun PosterCard(
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.9f))))
             Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
                 Txt(title, 11.sp, weight = FontWeight.Bold, maxLines = 2, lineHeight = 13.sp)
-                if (subtitle != null) Txt(subtitle, 9.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1)
+                if (subtitle != null) Txt(subtitle, 10.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1)
             }
         }
         if (progress != null) {
@@ -155,7 +155,7 @@ fun ChannelCard(model: AppModel, channel: LiveChannel, onClick: () -> Unit, modi
             }
             Column(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Txt(channel.name, 12.sp, weight = FontWeight.SemiBold, maxLines = 1)
-                Txt(now?.title?.uppercase() ?: if (channel.number > 0) "CH ${channel.number}" else " ", 9.sp, weight = FontWeight.SemiBold, color = C.faint, maxLines = 1)
+                Txt(now?.title?.uppercase() ?: if (channel.number > 0) "CH ${channel.number}" else " ", 10.sp, weight = FontWeight.SemiBold, color = C.faint, maxLines = 1)
                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Box(Modifier.size(5.dp).background(C.gold, CircleShape))
                     Txt("LIVE NOW", 8.sp, weight = FontWeight.Black, spacing = 1.5.sp, color = C.gold)
@@ -186,7 +186,7 @@ fun CategoryTile(
             HSpace(11.dp)
             Column(Modifier.weight(1f)) {
                 Txt(title, 12.sp, weight = FontWeight.Bold, maxLines = 2, color = if (favourite) C.gold else Color.White, lineHeight = 14.sp)
-                if (count != null) Txt(Fmt.count(count, "title").substringBefore(' '), 9.sp, weight = FontWeight.SemiBold, color = C.faint)
+                if (count != null) Txt(Fmt.count(count, "title").substringBefore(' '), 10.sp, weight = FontWeight.SemiBold, color = C.faint)
             }
             Ico(
                 if (favourite) Icons.Filled.AutoAwesome else Icons.AutoMirrored.Filled.KeyboardArrowRight,

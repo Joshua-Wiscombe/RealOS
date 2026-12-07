@@ -100,10 +100,7 @@ fun SportsPage(model: AppModel) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "title") {
-                Column(Modifier.padding(bottom = 4.dp)) {
-                    Txt("SPORTS", 10.sp, weight = FontWeight.Black, spacing = 2.5.sp, color = C.gold)
-                    Txt("Sports Hub", 28.sp, weight = FontWeight.ExtraBold)
-                }
+                Txt("Sports Hub", 28.sp, weight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = 4.dp))
             }
             if (sports.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {

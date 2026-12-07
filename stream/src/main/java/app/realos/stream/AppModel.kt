@@ -435,9 +435,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun title(filter: LiveFilter): String = when (filter) {
-        LiveFilter.Recent -> "Recently Watched"
+        LiveFilter.Recent -> "Recently watched"
         LiveFilter.Favourites -> "Favourites"
-        LiveFilter.All -> "All Channels"
+        LiveFilter.All -> "All channels"
         is LiveFilter.Cat -> library.categoryNames[filter.id] ?: "Channels"
     }
 
@@ -697,7 +697,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             }
             MediaKind.series -> ref.itemId.toIntOrNull()?.let(library.seriesById::get)?.let { playSeries(it) }
             MediaKind.live -> ref.itemId.toIntOrNull()?.let(library.channelById::get)?.let {
-                play(it, recentChannelList.map { c -> c.id }, "Recently Watched")
+                play(it, recentChannelList.map { c -> c.id }, "Recently watched")
             }
         }
     }

@@ -89,11 +89,14 @@ private fun BrandPanel(model: AppModel, modifier: Modifier) {
         Wordmark(10.sp)
         VSpace(10.dp)
         Txt("RealStream", 40.sp, weight = FontWeight.Bold, family = FontFamily.Serif, color = C.gold, maxLines = 1)
-        VSpace(4.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt("YOUR TV", 10.sp, weight = FontWeight.Bold, spacing = 2.sp, color = C.dim)
-            Box(Modifier.size(3.dp).background(C.gold, CircleShape))
-            Txt("ON REALOS", 10.sp, weight = FontWeight.Bold, spacing = 2.sp, color = C.gold)
+        // Only true inside RealOS; RealStream on its own runs on any Android TV or Fire TV.
+        if (LocalLauncher.current != null) {
+            VSpace(4.dp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Txt("YOUR TV", 10.sp, weight = FontWeight.Bold, spacing = 2.sp, color = C.dim)
+                Box(Modifier.size(3.dp).background(C.gold, CircleShape))
+                Txt("ON REALOS", 10.sp, weight = FontWeight.Bold, spacing = 2.sp, color = C.gold)
+            }
         }
         VSpace(30.dp)
         Row(
@@ -102,7 +105,7 @@ private fun BrandPanel(model: AppModel, modifier: Modifier) {
         ) {
             Avatar(model.activeProfile, 40.dp)
             Column(Modifier.weight(1f)) {
-                Txt("WATCHING AS", 9.sp, weight = FontWeight.Bold, spacing = 1.2.sp, color = C.faint)
+                Txt("WATCHING AS", 10.sp, weight = FontWeight.Bold, spacing = 1.2.sp, color = C.faint)
                 Txt(model.activeProfile?.name ?: "Me", 15.sp, weight = FontWeight.Bold, maxLines = 1)
             }
             PillButton("Switch", { model.showProfiles = true }, kind = Pill.Secondary, height = 28.dp)
@@ -158,9 +161,9 @@ private fun SettingsCards(model: AppModel, modifier: Modifier, categoriesReq: Fo
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Card(Icons.Filled.Category, Modifier.weight(1f), title = "Manage Categories", onClick = openCategories, focusRequester = categoriesReq)
-                Card(Icons.AutoMirrored.Filled.Logout, Modifier.weight(1f), title = "Sign Out", onClick = {
-                    options.show("Sign out of $host?", Option("Sign Out") { model.signOut() }, Option("Cancel") {})
+                Card(Icons.Filled.Category, Modifier.weight(1f), title = "Manage categories", onClick = openCategories, focusRequester = categoriesReq)
+                Card(Icons.AutoMirrored.Filled.Logout, Modifier.weight(1f), title = "Sign out", onClick = {
+                    options.show("Sign out of $host?", Option("Sign out") { model.signOut() }, Option("Cancel") {})
                 })
             }
         }

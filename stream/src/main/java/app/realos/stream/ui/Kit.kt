@@ -104,7 +104,7 @@ object C {
     val gold = Color(0xFFE9B855)
     val live = Color(0xFFFA5C54)
     val dim = Color.White.copy(alpha = 0.64f)
-    val faint = Color.White.copy(alpha = 0.42f)
+    val faint = Color.White.copy(alpha = 0.52f)
     val hairline = Color.White.copy(alpha = 0.08f)
     val warn = Color(0xFFFF8F75)
     val ink = Color.Black.copy(alpha = 0.88f)
@@ -316,7 +316,7 @@ fun Chip(title: String, selected: Boolean, onClick: () -> Unit, count: Int? = nu
                 Box(
                     Modifier.size(18.dp).background(if (selected || focused) C.ink else Color.White.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Txt("$count", 9.sp, weight = FontWeight.Bold, color = if (selected || focused) C.cream else Color.White, maxLines = 1) }
+                ) { Txt("$count", 10.sp, weight = FontWeight.Bold, color = if (selected || focused) C.cream else Color.White, maxLines = 1) }
             }
         }
     }
