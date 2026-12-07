@@ -194,7 +194,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest, memory: FocusMemory) {
         AnimatedVisibility(chrome || engine.error != null, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().height(130.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.8f), Color.Transparent))))
-                Column(Modifier.padding(start = 40.dp, top = 26.dp, end = 40.dp)) {
+                Column(Modifier.padding(start = 48.dp, top = 28.dp, end = 48.dp)) {
                     Txt(request.ref.title, 18.sp, weight = FontWeight.Bold, maxLines = 1)
                     request.ref.subtitle?.let { Txt(it, 12.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1) }
                 }
@@ -250,7 +250,7 @@ private fun Controls(
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                .padding(start = 40.dp, end = 40.dp, top = 50.dp, bottom = 26.dp)
+                .padding(start = 48.dp, end = 48.dp, top = 50.dp, bottom = 28.dp)
                 .onPreviewKeyEvent { e ->
                     // Up from the buttons hands the remote back to the video.
                     if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionUp) { onFocusLeaveUp(); true } else false

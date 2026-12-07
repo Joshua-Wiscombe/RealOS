@@ -17,10 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CalendarToday
@@ -54,7 +54,7 @@ import app.realos.stream.data.Fmt
 fun SettingsPage(model: AppModel) {
     var categories by remember { mutableStateOf(false) }
     val categoriesReq = remember { FocusRequester() }
-    val backReq = remember { FocusRequester() }
+    val firstReq = remember { FocusRequester() }
     var returning by remember { mutableStateOf(false) }
     BackHandler(enabled = categories) {
         categories = false
@@ -72,8 +72,8 @@ fun SettingsPage(model: AppModel) {
             }
             SettingsCards(model, Modifier.weight(1f), categoriesReq) { categories = true }
         } else {
-            LaunchedEffect(Unit) { backReq.focusSoon() }
-            HiddenCategories(model, Modifier.weight(1f), backReq) {
+            LaunchedEffect(Unit) { firstReq.focusSoon() }
+            HiddenCategories(model, Modifier.weight(1f), firstReq) {
                 categories = false
                 returning = true
             }
@@ -182,7 +182,7 @@ private fun SettingsCards(model: AppModel, modifier: Modifier, categoriesReq: Fo
 }
 
 @Composable
-private fun HiddenCategories(model: AppModel, modifier: Modifier, backReq: FocusRequester, onBack: () -> Unit) {
+private fun HiddenCategories(model: AppModel, modifier: Modifier, firstReq: FocusRequester, onBack: () -> Unit) {
     val hidden = model.hiddenCategories.entries.sortedBy { it.value.lowercase() }
     LazyColumn(
         modifier.fillMaxHeight(),
@@ -191,23 +191,22 @@ private fun HiddenCategories(model: AppModel, modifier: Modifier, backReq: Focus
     ) {
         item {
             Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CircleIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, onBack, size = 32.dp, focusRequester = backReq)
                 Column {
                     Small("SETTINGS")
-                    Txt("Hidden Categories", 22.sp, weight = FontWeight.ExtraBold)
+                    Txt("Hidden categories", 22.sp, weight = FontWeight.ExtraBold)
                 }
             }
         }
         if (hidden.isEmpty()) {
             item { EmptyNote(Icons.Filled.VisibilityOff, "Nothing hidden. Hold OK on a category to hide it.", Modifier.padding(top = 10.dp)) }
         }
-        items(hidden, key = { it.key }) { (id, name) ->
+        itemsIndexed(hidden, key = { _, it -> it.key }) { i, (id, name) ->
             Row(
                 Modifier.fillMaxWidth().background(C.panel, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Txt(name, 13.sp, weight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
-                PillButton("Show", { model.unhideCategory(id) }, kind = Pill.Secondary, height = 28.dp)
+                PillButton("Show", { model.unhideCategory(id) }, kind = Pill.Secondary, height = 28.dp, focusRequester = if (i == 0) firstReq else null)
             }
         }
     }

@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Star
@@ -158,12 +157,12 @@ fun LiveTvPage(model: AppModel) {
     ) {
         VideoSurface(engine, Modifier.fillMaxSize())
         if (request == null) {
-            EmptyNote(Icons.Filled.LiveTv, "Pick a channel to start watching", Modifier.align(Alignment.Center).padding(start = 260.dp))
+            EmptyNote(Icons.Filled.LiveTv, "Pick a channel to start watching", Modifier.align(Alignment.Center).padding(start = 300.dp))
         }
         if (engine.buffering && engine.error == null) Spinner(Modifier.align(Alignment.Center))
         engine.error?.let { message ->
             Column(
-                Modifier.align(Alignment.Center).padding(start = if (fullscreen) 0.dp else 260.dp).widthIn(max = 380.dp)
+                Modifier.align(Alignment.Center).padding(start = if (fullscreen) 0.dp else 300.dp).widthIn(max = 380.dp)
                     .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(20.dp)).padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -225,10 +224,6 @@ fun LiveTvPage(model: AppModel) {
                         list = ChannelList(model.title(f), model.channels(f).map { it.id }, f)
                         panelFocus++
                     },
-                    closeList = {
-                        list = null
-                        panelFocus++
-                    },
                     goFullscreen = { if (model.player?.isLive == true) model.liveFullscreen = true },
                     onChannel = { ch, l ->
                         if (request?.ref?.itemId == ch.id.toString()) {
@@ -253,7 +248,6 @@ private fun LivePanel(
     focusTick: Int,
     playingId: Int?,
     openList: (LiveFilter) -> Unit,
-    closeList: () -> Unit,
     goFullscreen: () -> Unit,
     onChannel: (LiveChannel, ChannelList) -> Unit,
 ) {
@@ -286,7 +280,7 @@ private fun LivePanel(
 
     Column(
         // RealOS's labelled bar is taller than RealStream's: start below it, not touching it.
-        Modifier.padding(start = 16.dp, top = if (LocalLauncher.current != null) Dims.contentTop + 8.dp else Dims.contentTop - 4.dp, bottom = 16.dp)
+        Modifier.padding(start = Dims.gutter, top = if (LocalLauncher.current != null) Dims.contentTop + 8.dp else Dims.contentTop - 4.dp, bottom = 28.dp)
             .width(252.dp).fillMaxHeight()
             .clip(panelShape)
             .background(Color(0xFF1A1A1D).copy(alpha = 0.86f))
@@ -298,12 +292,7 @@ private fun LivePanel(
             },
     ) {
         if (list != null) {
-            Row(Modifier.padding(start = 10.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Focusable(closeList, Modifier.size(28.dp), shape = CircleShape, scale = 1.1f, border = null,
-                    color = Color.White.copy(alpha = 0.08f), focusedColor = C.cream) { focused ->
-                    Ico(Icons.AutoMirrored.Filled.KeyboardArrowLeft, if (focused) C.ink else Color.White, 18.dp, Modifier.align(Alignment.Center))
-                }
-                HSpace(10.dp)
+            Row(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Txt(list.title, 13.sp, weight = FontWeight.Bold, maxLines = 1)
                     Txt(Fmt.count(list.ids.size, "channel"), 10.sp, weight = FontWeight.SemiBold, color = C.faint)

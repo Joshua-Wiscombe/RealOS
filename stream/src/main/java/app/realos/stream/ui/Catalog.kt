@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.runtime.Composable
@@ -94,7 +93,6 @@ private fun CatalogPage(
     val browseState = rememberLazyGridState()
     val tileReq = remember { FocusRequester() }
     val firstReq = remember { FocusRequester() }
-    val backReq = remember { FocusRequester() }
     var returning by remember { mutableStateOf(false) }
     var heroFocused by remember { mutableStateOf(false) }
     val featured = remember(model.library, model.hiddenCategories, model.hideAdult) { model.featured(tab) }
@@ -161,7 +159,8 @@ private fun CatalogPage(
                 SortOrder.RATING -> raw.sortedByDescending { it.rating ?: 0.0 }
             }
         }
-        LaunchedEffect(current) { if (list.isNotEmpty()) firstReq.focusSoon() else backReq.focusSoon() }
+        // An empty shelf has nothing to focus: the tab stays lit and Back closes the shelf.
+        LaunchedEffect(current) { if (list.isNotEmpty()) firstReq.focusSoon() }
         LazyVerticalGrid(
             GridCells.Fixed(7),
             Modifier.fillMaxSize(),
@@ -171,10 +170,6 @@ private fun CatalogPage(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
                 Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    CircleIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, {
-                        shelf = null
-                        returning = true
-                    }, size = 36.dp, focusRequester = backReq)
                     Column(Modifier.weight(1f)) {
                         Txt(title.uppercase(), 10.sp, weight = FontWeight.Black, spacing = 2.5.sp, color = C.gold)
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

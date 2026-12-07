@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material.icons.filled.SportsBasketball
@@ -126,10 +125,6 @@ fun SportsPage(model: AppModel) {
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    CircleIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, {
-                        open = null
-                        returning = true
-                    }, size = 36.dp, focusRequester = if (channels.isEmpty()) firstReq else null)
                     Ico(sport.icon(), Color(sport.glow), 26.dp)
                     Column {
                         Txt("SPORTS HUB", 10.sp, weight = FontWeight.Black, spacing = 2.5.sp, color = C.gold)

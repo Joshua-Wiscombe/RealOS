@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -61,7 +60,6 @@ fun DetailOverlay(model: AppModel, item: Browsable, memory: FocusMemory) {
             is Movie -> MovieDetail(model, item)
             is Series -> SeriesDetail(model, item)
         }
-        CircleIconButton(Icons.AutoMirrored.Filled.KeyboardArrowLeft, { model.detail = null }, Modifier.padding(start = 22.dp, top = 20.dp), size = 34.dp)
     }
 }
 
@@ -108,7 +106,7 @@ private fun MovieDetail(model: AppModel, movie: Movie) {
         Fmt.duration(info?.durationSecs)?.let { add(it) }
     }
     Backdrop(info?.backdrop, info?.poster ?: movie.poster)
-    Column(Modifier.fillMaxSize().padding(start = 40.dp, bottom = 34.dp), verticalArrangement = Arrangement.Bottom) {
+    Column(Modifier.fillMaxSize().padding(start = Dims.gutter, bottom = 34.dp), verticalArrangement = Arrangement.Bottom) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DetailTitle(movie.title)
             if (meta.isNotEmpty()) MetaLine(meta, 12.sp)
@@ -163,7 +161,7 @@ private fun SeriesDetail(model: AppModel, series: Series) {
     }
     Backdrop(i?.backdrop ?: series.backdrop, series.poster ?: i?.poster)
     Column(Modifier.fillMaxSize().padding(bottom = 22.dp), verticalArrangement = Arrangement.Bottom) {
-        Column(Modifier.padding(start = 40.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(start = Dims.gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DetailTitle(series.title)
             if (meta.isNotEmpty()) MetaLine(meta, 12.sp)
             (i?.plot ?: series.plot)?.let { Txt(it, 12.sp, color = Color.White.copy(alpha = 0.82f), maxLines = 2, lineHeight = 17.sp, modifier = Modifier.widthIn(max = 480.dp)) }
@@ -185,9 +183,9 @@ private fun SeriesDetail(model: AppModel, series: Series) {
         }
         val episodes = season?.let { i?.episodesBySeason?.get(it) }.orEmpty()
         when {
-            !loaded -> Spinner(Modifier.padding(start = 40.dp, top = 20.dp, bottom = 40.dp))
+            !loaded -> Spinner(Modifier.padding(start = Dims.gutter, top = 20.dp, bottom = 40.dp))
             episodes.isEmpty() -> Txt("Your provider hasn't listed any episodes for this series.", 12.sp, color = C.dim,
-                modifier = Modifier.padding(start = 40.dp, top = 10.dp, bottom = 30.dp))
+                modifier = Modifier.padding(start = Dims.gutter, top = 10.dp, bottom = 30.dp))
             else -> LazyRow(state = rowState, contentPadding = PaddingValues(horizontal = 40.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 itemsIndexed(episodes, key = { _, e -> e.id }) { _, ep ->
                     EpisodeCard(model, ep, series, i!!) { model.play(ep, series, i) }

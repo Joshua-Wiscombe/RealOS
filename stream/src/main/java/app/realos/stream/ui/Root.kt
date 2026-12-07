@@ -318,7 +318,7 @@ private fun Main(model: AppModel) {
             }
             // RealOS's bar is see-through glass: fade the page out behind it so rows scrolling under stay quiet.
             if (LocalLauncher.current != null && !liveFull) Box(
-                Modifier.fillMaxWidth().height(112.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent)))
+                Modifier.fillMaxWidth().height(122.dp).background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.78f), Color.Transparent)))
             )
             AnimatedVisibility(!liveFull, Modifier.align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
                 // Down from the nav goes back to where you were on the page (the page is one big block to the
@@ -326,7 +326,7 @@ private fun Main(model: AppModel) {
                 NavPill(model, navReqs, onDown = { if (pageMemory.last?.tryFocus() != true) pageMemory.root.tryFocus() }) { navFocused = it }
             }
             LocalLauncher.current?.let { launcher ->
-                if (!liveFull && !vodOpen && model.tab != Tab.HOME) Box(Modifier.align(Alignment.TopEnd).padding(top = 18.dp, end = Dims.gutter)) { launcher.corner() }
+                if (!liveFull && !vodOpen && model.tab != Tab.HOME) Box(Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = Dims.gutter)) { launcher.corner() }
             }
             model.detail?.let { DetailOverlay(model, it, detailMemory) }
             if (model.showProfiles) ProfilePicker(model, profileMemory)
@@ -360,7 +360,7 @@ private fun NavPill(model: AppModel, reqs: Map<Tab, FocusRequester>, onDown: () 
     var avatarFocused by remember { mutableStateOf(false) }
     val launcher = LocalLauncher.current
     val tabs = if (launcher != null) navTabs else navTabs.filter { it.first != Tab.APPS }
-    Column(Modifier.padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(
             Modifier
                 .then(

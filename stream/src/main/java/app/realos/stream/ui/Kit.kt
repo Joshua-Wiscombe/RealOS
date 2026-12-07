@@ -115,7 +115,7 @@ object Dims {
     val poster = 112.dp
     val landscape = 214.dp
     val channel = 168.dp
-    val contentTop = 74.dp
+    val contentTop = 84.dp
 }
 
 // MARK: Text and icons
@@ -311,7 +311,7 @@ fun Chip(title: String, selected: Boolean, onClick: () -> Unit, count: Int? = nu
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Box(Modifier.size(5.dp).background(if (selected || focused) C.ink else C.faint, CircleShape))
-            Txt(title.uppercase(), 11.sp, weight = FontWeight.Bold, color = fg, spacing = 0.6.sp, maxLines = 1)
+            Txt(title, 12.sp, weight = FontWeight.Bold, color = fg, maxLines = 1)
             if (count != null) {
                 Box(
                     Modifier.size(18.dp).background(if (selected || focused) C.ink else Color.White.copy(alpha = 0.15f), CircleShape),

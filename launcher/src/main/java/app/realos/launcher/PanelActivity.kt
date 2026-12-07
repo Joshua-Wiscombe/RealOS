@@ -118,7 +118,7 @@ private fun QuickPanel(playing: Playing?, close: () -> Unit) {
     CompositionLocalProvider(LocalFocusBorder provides C.gold) {
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.4f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f)))) {
             Column(
-                Modifier.align(Alignment.CenterEnd).padding(20.dp).width(460.dp).fillMaxHeight()
+                Modifier.align(Alignment.CenterEnd).padding(24.dp).width(460.dp).fillMaxHeight()
                     .glass(PanelShape, tint = 0.8f).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
