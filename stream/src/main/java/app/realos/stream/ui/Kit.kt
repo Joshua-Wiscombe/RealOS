@@ -83,8 +83,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.font.Font
 import androidx.tv.material3.LocalContentColor
+import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.MaterialTheme
+import app.realos.stream.R
 import androidx.tv.material3.Surface
 import androidx.tv.material3.darkColorScheme
 import androidx.tv.material3.Text
@@ -92,14 +95,14 @@ import app.realos.stream.data.Profile
 import app.realos.stream.data.stableHash
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import java.util.Random
 
 // MARK: Palette and sizes (the Mac app's, scaled for a 960x540dp TV screen)
 
+/** Neutrals lean a little toward the gold. Gold is for focus, selection and progress; live red only for live. */
 object C {
-    val bg = Color(0xFF0B0B0C)
-    val panel = Color(0xFF161618)
-    val panelHi = Color(0xFF212124)
+    val bg = Color(0xFF0E0D0B)
+    val panel = Color(0xFF1A1916)
+    val panelHi = Color(0xFF24221E)
     val cream = Color(0xFFF4EAD8)
     val gold = Color(0xFFE9B855)
     val live = Color(0xFFFA5C54)
@@ -117,6 +120,19 @@ object Dims {
     val channel = 168.dp
     val contentTop = 84.dp
 }
+
+/** Three corner sizes: small for pictures inside something, card for anything you can select, panel for overlays. */
+object Corner {
+    val small = RoundedCornerShape(8.dp)
+    val card = RoundedCornerShape(14.dp)
+    val panel = RoundedCornerShape(22.dp)
+}
+
+/** Broadcast caption lettering, for titles and numbers only. Everything you read stays in Roboto. */
+val Display = FontFamily(
+    Font(R.font.barlow_condensed_semibold, FontWeight.SemiBold),
+    Font(R.font.barlow_condensed_bold, FontWeight.Bold),
+)
 
 // MARK: Text and icons
 
@@ -138,6 +154,8 @@ fun Txt(
     color = color, fontSize = size, fontWeight = weight, fontStyle = if (italic) FontStyle.Italic else null,
     fontFamily = family, letterSpacing = spacing, textAlign = align, lineHeight = lineHeight,
     maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+    // Display numbers (clock, counts, channel numbers) keep one width per digit so they don't jiggle.
+    style = if (family == Display) LocalTextStyle.current.merge(TextStyle(fontFeatureSettings = "tnum")) else LocalTextStyle.current,
 )
 
 @Composable
@@ -197,7 +215,7 @@ fun Focusable(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = Corner.card,
     scale: Float = 1.06f,
     border: Color? = LocalFocusBorder.current,
     borderWidth: Dp = 2.dp,
@@ -306,17 +324,16 @@ fun Chip(title: String, selected: Boolean, onClick: () -> Unit, count: Int? = nu
     ) { focused ->
         val fg = if (selected || focused) C.ink else Color.White
         Row(
-            Modifier.fillMaxHeight().padding(start = 12.dp, end = if (count == null) 14.dp else 6.dp),
+            Modifier.fillMaxHeight().padding(start = 14.dp, end = if (count == null) 14.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            Box(Modifier.size(5.dp).background(if (selected || focused) C.ink else C.faint, CircleShape))
             Txt(title, 12.sp, weight = FontWeight.Bold, color = fg, maxLines = 1)
             if (count != null) {
                 Box(
-                    Modifier.size(18.dp).background(if (selected || focused) C.ink else Color.White.copy(alpha = 0.15f), CircleShape),
+                    Modifier.size(20.dp).background(if (selected || focused) C.ink else Color.White.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Txt("$count", 10.sp, weight = FontWeight.Bold, color = if (selected || focused) C.cream else Color.White, maxLines = 1) }
+                ) { Txt("$count", 12.sp, weight = FontWeight.Bold, family = Display, color = if (selected || focused) C.cream else Color.White, maxLines = 1) }
             }
         }
     }
@@ -325,12 +342,12 @@ fun Chip(title: String, selected: Boolean, onClick: () -> Unit, count: Int? = nu
 /** A switch row for settings. */
 @Composable
 fun ToggleRow(title: String, detail: String?, on: Boolean, onToggle: () -> Unit) {
-    Focusable(onToggle, Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), scale = 1.02f, border = null,
-        color = Color.White.copy(alpha = 0.04f), focusedColor = Color.White.copy(alpha = 0.14f)) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Focusable(onToggle, Modifier.fillMaxWidth().height(56.dp), shape = Corner.card, scale = 1.02f,
+        color = C.panel, focusedColor = C.panelHi) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Txt(title, 13.sp, weight = FontWeight.SemiBold)
-                if (detail != null) Txt(detail, 11.sp, color = C.faint)
+                Txt(title, 14.sp, weight = FontWeight.SemiBold)
+                if (detail != null) Txt(detail, 12.sp, color = C.faint)
             }
             Box(
                 Modifier.size(width = 38.dp, height = 22.dp).background(if (on) C.gold else Color.White.copy(alpha = 0.2f), CircleShape),
@@ -362,11 +379,8 @@ fun MetaLine(parts: List<String>, size: TextUnit = 12.sp) {
 @Composable
 fun SectionHeading(title: String, detail: String? = null, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Txt(title, 19.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, maxLines = 1)
-        if (detail != null) {
-            Txt("·", 15.sp, weight = FontWeight.Bold, color = C.faint)
-            Txt(detail.uppercase(), 11.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.faint, modifier = Modifier.padding(bottom = 2.dp))
-        }
+        Txt(title, 22.sp, weight = FontWeight.SemiBold, family = Display, color = C.cream, maxLines = 1)
+        if (detail != null) Txt(detail, 13.sp, weight = FontWeight.Medium, color = C.faint, modifier = Modifier.padding(bottom = 3.dp))
     }
 }
 
@@ -386,8 +400,8 @@ fun PlaceholderRow(icon: ImageVector, text: String, tileWidth: Dp, tileHeight: D
             repeat(6) { i ->
                 Box(
                     Modifier.size(tileWidth, tileHeight)
-                        .background(Color.White.copy(alpha = 0.03f * (1 - i * 0.15f)), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.05f * (1 - i * 0.15f)), RoundedCornerShape(12.dp))
+                        .background(Color.White.copy(alpha = 0.03f * (1 - i * 0.15f)), Corner.card)
+                        .border(1.dp, Color.White.copy(alpha = 0.05f * (1 - i * 0.15f)), Corner.card)
                 )
             }
         }
@@ -396,37 +410,16 @@ fun PlaceholderRow(icon: ImageVector, text: String, tileWidth: Dp, tileHeight: D
 }
 
 @Composable
-fun Wordmark(size: TextUnit = 12.sp) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((size.value * 0.8f).dp)) {
-        Box(Modifier.size((size.value * 2.2f).dp, 1.dp).background(C.gold.copy(alpha = 0.7f)))
-        Txt("REALSTREAM", size, weight = FontWeight.Bold, spacing = (size.value * 0.38f).sp, color = C.gold, maxLines = 1)
-        Box(Modifier.size((size.value * 2.2f).dp, 1.dp).background(C.gold.copy(alpha = 0.7f)))
-    }
-}
+fun Wordmark(size: TextUnit = 12.sp) =
+    Txt("RealStream", size, weight = FontWeight.Bold, family = Display, color = C.gold, maxLines = 1)
 
-/** Titles come without logo artwork, so each one gets a display style picked from its name. */
-private class TitleStyle(val family: FontFamily, val weight: FontWeight, val italic: Boolean, val spacing: Float, val upper: Boolean, val tint: Color, val scale: Float)
-
-private val titleStyles = listOf(
-    TitleStyle(FontFamily.SansSerif, FontWeight.Black, false, 0.5f, true, Color.White, 1.05f),
-    TitleStyle(FontFamily.Serif, FontWeight.Bold, false, 3f, true, C.cream, 0.92f),
-    TitleStyle(FontFamily.SansSerif, FontWeight.ExtraBold, false, -0.5f, false, Color.White, 0.95f),
-    TitleStyle(FontFamily.Serif, FontWeight.SemiBold, true, 0f, false, C.gold, 1.05f),
-    TitleStyle(FontFamily.Monospace, FontWeight.Bold, false, 1.5f, true, C.cream, 0.85f),
-    TitleStyle(FontFamily.Serif, FontWeight.Black, false, 0f, false, Color.White, 0.95f),
-    TitleStyle(FontFamily.Cursive, FontWeight.Bold, false, 0.5f, false, C.gold, 1.05f),
-    TitleStyle(FontFamily.SansSerif, FontWeight.Light, false, 2.5f, true, Color.White, 0.95f),
-)
-
+/** Titles come without logo artwork, so the name stands in for one, set like a broadcast caption. */
 @Composable
-fun StylizedTitle(title: String, size: TextUnit, modifier: Modifier = Modifier) {
-    val s = titleStyles[stableHash(title) % titleStyles.size]
+fun StylizedTitle(title: String, size: TextUnit, modifier: Modifier = Modifier) =
     Txt(
-        if (s.upper) title.uppercase() else title, (size.value * s.scale).sp, modifier,
-        weight = s.weight, italic = s.italic, family = s.family, spacing = s.spacing.sp, color = s.tint,
-        align = TextAlign.Center, maxLines = 2, lineHeight = (size.value * s.scale * 1.05f).sp,
+        title, (size.value * 1.15f).sp, modifier, weight = FontWeight.Bold, family = Display, color = Color.White,
+        align = TextAlign.Center, maxLines = 2, lineHeight = (size.value * 1.15f).sp,
     )
-}
 
 private val fallbackPalettes = listOf(
     Color(0xFF5C242E) to Color(0xFF1A0A12),
@@ -469,7 +462,7 @@ fun LogoTile(url: String?, name: String, modifier: Modifier = Modifier, padding:
         contentAlignment = Alignment.Center,
     ) {
         if (failed) {
-            Box(Modifier.fillMaxHeight(0.62f).aspectRatio(1.5f).background(Color(0xFFE4E4E6), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxHeight(0.62f).aspectRatio(1.5f).background(Color(0xFFE4E4E6), Corner.small), contentAlignment = Alignment.Center) {
                 Txt(initials(name), 15.sp, weight = FontWeight.Black, color = Color(0xFF55555C), maxLines = 1)
             }
         } else {
@@ -539,35 +532,9 @@ fun Avatar(profile: Profile?, size: Dp, round: Boolean = false, modifier: Modifi
 
 // MARK: Background
 
+/** Flat, so the posters and channel logos bring the colour. */
 @Composable
-fun AppBackground() {
-    val launcher = LocalLauncher.current != null
-    Box(
-        Modifier.fillMaxSize().background(C.bg).drawBehind {
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color(0xFF29210F).copy(alpha = 0.55f), Color.Transparent),
-                    center = Offset(size.width / 2, 0f), radius = size.width * 0.62f,
-                )
-            )
-            // RealOS: deeper, warmer light for the glass to sit on.
-            if (launcher) {
-                drawRect(Brush.radialGradient(listOf(C.gold.copy(alpha = 0.16f), Color.Transparent), Offset(0f, size.height * 0.15f), size.width * 0.55f))
-                drawRect(Brush.radialGradient(listOf(Color(0xFF8C2E33).copy(alpha = 0.20f), Color.Transparent), Offset(size.width, size.height), size.width * 0.6f))
-                drawRect(Brush.radialGradient(listOf(Color(0xFF1F4E5A).copy(alpha = 0.14f), Color.Transparent), Offset(size.width * 0.8f, size.height * 0.25f), size.width * 0.4f))
-            }
-        }
-    ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val rng = Random(42)
-            val count = (size.width * size.height / 7000f).toInt()
-            repeat(count) {
-                val r = 0.6f + rng.nextFloat() * 1.1f
-                drawCircle(Color.White.copy(alpha = 0.04f + rng.nextFloat() * 0.16f), r, Offset(rng.nextFloat() * size.width, rng.nextFloat() * size.height))
-            }
-        }
-    }
-}
+fun AppBackground() = Box(Modifier.fillMaxSize().background(C.bg))
 
 // MARK: Long-press options
 
@@ -595,8 +562,7 @@ fun OptionsDialog(state: OptionsState) {
     ) {
         Column(
             Modifier.widthIn(min = 300.dp, max = 420.dp)
-                .background(Color(0xFF1C1C1F), RoundedCornerShape(22.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(22.dp))
+                .background(C.panelHi, Corner.panel)
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -606,7 +572,7 @@ fun OptionsDialog(state: OptionsState) {
                     Focusable(
                         { state.current = null; o.action() },
                         Modifier.fillMaxWidth().height(40.dp),
-                        shape = RoundedCornerShape(12.dp), scale = 1.03f, border = null,
+                        shape = Corner.card, scale = 1.03f, border = null,
                         color = Color.White.copy(alpha = 0.06f), focusedColor = C.cream,
                         focusRequester = if (i == 0) first else null,
                     ) { focused ->
@@ -638,7 +604,7 @@ fun TvTextField(
     leading: ImageVector? = null,
     height: Dp = 40.dp,
     fontSize: TextUnit = 14.sp,
-    shape: Shape = RoundedCornerShape(12.dp),
+    shape: Shape = Corner.card,
     focusRequester: FocusRequester? = null,
     autoEdit: Boolean = false,
 ) {

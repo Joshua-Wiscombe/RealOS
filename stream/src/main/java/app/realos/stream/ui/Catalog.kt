@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.runtime.Composable
@@ -170,12 +171,9 @@ private fun CatalogPage(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "header") {
                 Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Column(Modifier.weight(1f)) {
-                        Txt(title.uppercase(), 10.sp, weight = FontWeight.Black, spacing = 2.5.sp, color = C.gold)
-                        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Txt(shelfTitle(current), 28.sp, weight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                            Txt(Fmt.count(list.size, "title"), 11.sp, weight = FontWeight.SemiBold, color = C.faint, modifier = Modifier.padding(bottom = 5.dp))
-                        }
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Txt(shelfTitle(current), 34.sp, weight = FontWeight.Bold, family = Display, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                        Txt(Fmt.count(list.size, "title"), 14.sp, color = C.dim, modifier = Modifier.padding(bottom = 6.dp))
                     }
                     if (current != Shelf.Favourites) {
                         for (o in SortOrder.entries) Chip(o.label, sort == o, { sort = o })
@@ -185,7 +183,7 @@ private fun CatalogPage(
             if (list.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     EmptyNote(
-                        if (current == Shelf.Favourites) Icons.Filled.AutoAwesome else Icons.Filled.Movie,
+                        if (current == Shelf.Favourites) Icons.Filled.Star else Icons.Filled.Movie,
                         if (current == Shelf.Favourites) "Hold OK on any title and pick Add to Favourites to keep it here." else "Nothing here yet.",
                         Modifier.padding(top = 30.dp),
                     )

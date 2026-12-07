@@ -114,7 +114,7 @@ private fun MovieDetail(model: AppModel, movie: Movie) {
             if (progress != null && progress.isResumable && progress.duration > 0) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ProgressBar(progress.fraction.toFloat(), Modifier.width(180.dp), height = 3.dp)
-                    Txt(Fmt.remaining(progress.remaining), 11.sp, weight = FontWeight.Medium, color = C.dim)
+                    Txt(Fmt.remaining(progress.remaining), 12.sp, weight = FontWeight.Medium, color = C.dim)
                 }
             }
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -214,7 +214,7 @@ private fun SeasonTab(title: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun EpisodeCard(model: AppModel, ep: Episode, series: Series, info: SeriesInfo, onClick: () -> Unit) {
     val progress = model.progress(ep.ref(series, info))
-    Focusable(onClick, Modifier.width(186.dp).aspectRatio(16f / 9f), shape = RoundedCornerShape(12.dp), scale = 1.06f) {
+    Focusable(onClick, Modifier.width(186.dp).aspectRatio(16f / 9f), shape = Corner.card, scale = 1.06f) {
         RemoteImage(ep.image ?: info.backdrop ?: series.backdrop ?: series.poster, Modifier.fillMaxSize()) { FallbackArt(null) }
         Column(
             Modifier.align(Alignment.BottomStart).fillMaxWidth()
@@ -224,12 +224,12 @@ private fun EpisodeCard(model: AppModel, ep: Episode, series: Series, info: Seri
         ) {
             if (progress != null && progress.duration > 0) ProgressBar(progress.fraction.toFloat(), height = 2.dp)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Txt("E${ep.number}", 10.sp, weight = FontWeight.Bold, color = C.gold)
-                Txt("·", 10.sp, color = C.faint)
-                Txt(ep.title, 10.sp, weight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                Txt("E${ep.number}", 14.sp, weight = FontWeight.Bold, family = Display, color = C.dim)
+                Txt("·", 12.sp, color = C.faint)
+                Txt(ep.title, 12.sp, weight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
                 Fmt.duration(ep.durationSecs)?.let {
-                    Txt("·", 10.sp, color = C.faint)
-                    Txt(it, 10.sp, color = C.dim, maxLines = 1)
+                    Txt("·", 12.sp, color = C.faint)
+                    Txt(it, 12.sp, color = C.dim, maxLines = 1)
                 }
             }
         }

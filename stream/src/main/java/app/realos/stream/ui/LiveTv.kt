@@ -157,19 +157,19 @@ fun LiveTvPage(model: AppModel) {
     ) {
         VideoSurface(engine, Modifier.fillMaxSize())
         if (request == null) {
-            EmptyNote(Icons.Filled.LiveTv, "Pick a channel to start watching", Modifier.align(Alignment.Center).padding(start = 300.dp))
+            EmptyNote(Icons.Filled.LiveTv, "Pick a channel to start watching", Modifier.align(Alignment.Center).padding(start = 328.dp))
         }
         if (engine.buffering && engine.error == null) Spinner(Modifier.align(Alignment.Center))
         engine.error?.let { message ->
             Column(
-                Modifier.align(Alignment.Center).padding(start = if (fullscreen) 0.dp else 300.dp).widthIn(max = 380.dp)
-                    .background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(20.dp)).padding(22.dp),
+                Modifier.align(Alignment.Center).padding(start = if (fullscreen) 0.dp else 328.dp).widthIn(max = 380.dp)
+                    .background(Color.Black.copy(alpha = 0.75f), Corner.panel).padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Txt("Channel won't play", 17.sp, weight = FontWeight.Bold)
-                Txt(message, 11.sp, color = C.dim, align = androidx.compose.ui.text.style.TextAlign.Center)
-                Txt(if (fullscreen) "Press OK to try again" else "Pick the channel again to retry", 10.sp, color = C.faint)
+                Txt(message, 13.sp, color = C.dim, align = androidx.compose.ui.text.style.TextAlign.Center)
+                Txt(if (fullscreen) "Press OK to try again" else "Pick the channel again to retry", 12.sp, color = C.faint)
             }
         }
 
@@ -238,7 +238,7 @@ fun LiveTvPage(model: AppModel) {
     }
 }
 
-private val panelShape = RoundedCornerShape(22.dp)
+private val panelShape = Corner.panel
 
 @Composable
 private fun LivePanel(
@@ -281,9 +281,9 @@ private fun LivePanel(
     Column(
         // RealOS's labelled bar is taller than RealStream's: start below it, not touching it.
         Modifier.padding(start = Dims.gutter, top = if (LocalLauncher.current != null) Dims.contentTop + 8.dp else Dims.contentTop - 4.dp, bottom = 28.dp)
-            .width(252.dp).fillMaxHeight()
+            .width(280.dp).fillMaxHeight()
             .clip(panelShape)
-            .background(Color(0xFF1A1A1D).copy(alpha = 0.86f))
+            .background(C.panel.copy(alpha = 0.9f))
             .border(1.dp, Color.White.copy(alpha = 0.08f), panelShape)
             .focusProperties { enter = { home?.let { requesters[it] } ?: FocusRequester.Default } }
             .focusGroup()
@@ -294,8 +294,8 @@ private fun LivePanel(
         if (list != null) {
             Row(Modifier.padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Txt(list.title, 13.sp, weight = FontWeight.Bold, maxLines = 1)
-                    Txt(Fmt.count(list.ids.size, "channel"), 10.sp, weight = FontWeight.SemiBold, color = C.faint)
+                    Txt(list.title, 20.sp, weight = FontWeight.SemiBold, family = Display, maxLines = 1)
+                    Txt(Fmt.count(list.ids.size, "channel"), 12.sp, color = C.faint)
                 }
             }
             val channels = remember(list, model.library) { list.ids.mapNotNull { model.library.channelById[it] } }
@@ -348,15 +348,15 @@ private fun CategoryRow(
     onClick: () -> Unit,
 ) {
     Focusable(
-        onClick, Modifier.fillMaxWidth().heightIn(min = 44.dp), onLongClick = onLongClick, shape = RoundedCornerShape(13.dp),
+        onClick, Modifier.fillMaxWidth().heightIn(min = 44.dp), onLongClick = onLongClick, shape = Corner.card,
         scale = 1.03f, border = null, focusRequester = focusRequester,
         color = if (selected) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f), focusedColor = Color.White,
     ) { focused ->
         val fg = if (focused) C.ink else Color.White
         Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Txt(title, 11.sp, weight = FontWeight.Bold, color = fg, maxLines = 2, lineHeight = 13.sp)
-                Txt(Fmt.count(count, "channel"), 8.sp, weight = FontWeight.Medium, color = fg.copy(alpha = 0.5f))
+                Txt(title, 13.sp, weight = FontWeight.SemiBold, color = fg, maxLines = 2, lineHeight = 15.sp)
+                Txt(Fmt.count(count, "channel"), 12.sp, color = fg.copy(alpha = 0.6f))
             }
             when (star) {
                 StarMark.None -> {}
@@ -372,17 +372,20 @@ private fun ChannelRow(model: AppModel, ch: LiveChannel, playing: Boolean, focus
     var now by remember(ch.id) { mutableStateOf<EpgEntry?>(null) }
     LaunchedEffect(ch.id) { now = model.nowPlaying(ch.id) }
     Focusable(
-        onClick, Modifier.fillMaxWidth(), onLongClick = onLongClick, shape = RoundedCornerShape(12.dp), scale = 1.03f, border = null,
+        onClick, Modifier.fillMaxWidth(), onLongClick = onLongClick, shape = Corner.card, scale = 1.03f, border = null,
         focusRequester = focusRequester,
         color = if (playing) C.cream.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.04f), focusedColor = Color.White,
     ) { focused ->
         val fg = if (playing || focused) C.ink else Color.White
         Row(Modifier.padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
-            LogoTile(ch.logo, ch.name, Modifier.size(54.dp, 32.dp).clip(RoundedCornerShape(7.dp)), padding = 4.dp)
+            LogoTile(ch.logo, ch.name, Modifier.size(54.dp, 32.dp).clip(Corner.small), padding = 4.dp)
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
-                Txt(ch.name, 11.sp, weight = FontWeight.SemiBold, color = fg, maxLines = 1)
-                Txt(now?.title ?: if (ch.number > 0) "CH ${ch.number}" else " ", 10.sp, color = fg.copy(alpha = 0.6f), maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    if (ch.number > 0) Txt("${ch.number}", 15.sp, weight = FontWeight.Bold, family = Display, color = fg.copy(alpha = 0.6f), maxLines = 1)
+                    Txt(ch.name, 13.sp, weight = FontWeight.SemiBold, color = fg, maxLines = 1)
+                }
+                Txt(now?.title ?: " ", 12.sp, color = fg.copy(alpha = 0.6f), maxLines = 1)
             }
             if (playing) Ico(Icons.Filled.GraphicEq, if (focused) C.ink else Color(0xFF8A6A1E), 14.dp)
         }
@@ -396,16 +399,16 @@ private fun LiveOsd(model: AppModel, channelId: Int?, now: EpgEntry?, ids: List<
     val position = ids.indexOf(ch.id)
     Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))) {
         Row(Modifier.padding(start = 36.dp, end = 36.dp, top = 60.dp, bottom = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-            LogoTile(ch.logo, ch.name, Modifier.size(96.dp, 56.dp).clip(RoundedCornerShape(10.dp)), padding = 8.dp)
+            LogoTile(ch.logo, ch.name, Modifier.size(96.dp, 56.dp).clip(Corner.small), padding = 8.dp)
             HSpace(16.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (ch.number > 0) Txt("${ch.number}", 15.sp, weight = FontWeight.Bold, color = C.gold)
+                    if (ch.number > 0) Txt("${ch.number}", 22.sp, weight = FontWeight.Bold, family = Display, color = C.gold)
                     Txt(ch.name, 17.sp, weight = FontWeight.Bold, maxLines = 1)
                     Row(Modifier.background(Color.White.copy(alpha = 0.14f), CircleShape).padding(horizontal = 7.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.size(5.dp).background(C.live, CircleShape))
-                        Txt("LIVE", 8.sp, weight = FontWeight.Black, spacing = 1.2.sp)
+                        Txt("LIVE", 12.sp, weight = FontWeight.Bold, family = Display, spacing = 0.8.sp)
                     }
                 }
                 if (now != null) {
@@ -415,7 +418,7 @@ private fun LiveOsd(model: AppModel, channelId: Int?, now: EpgEntry?, ids: List<
                 Txt(
                     listOfNotNull(if (position >= 0) "${position + 1} of ${ids.size}" else null, listTitle).joinToString(" · ") +
                         "     ▲▼ change channel   OK channel list   hold OK to favourite",
-                    10.sp, color = C.faint, maxLines = 1,
+                    12.sp, color = C.faint, maxLines = 1,
                 )
             }
         }

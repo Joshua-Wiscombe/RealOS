@@ -295,7 +295,7 @@ private fun Spotlight(poster: String?, w: Float, h: Float) {
                     .height((h * 0.6f).dp)
                     .aspectRatio(2f / 3f)
                     .graphicsLayer { rotationY = -8f; cameraDistance = 12f * density }
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(Corner.card),
                 contentScale = ContentScale.Crop,
             )
         }
@@ -314,7 +314,7 @@ private fun firstGenre(s: String?) = s?.split(',')?.firstOrNull()?.trim()?.takeI
 private fun FeaturedCard(
     model: AppModel, item: Browsable, selected: Boolean, line: () -> Float, onFocus: () -> Unit, onClick: () -> Unit, onLongClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = Corner.card
     val ring = LocalFocusBorder.current
     val backdrop = (item as? Series)?.backdrop ?: (item as? Movie)?.let { model.cachedMovieInfo(it.id)?.backdrop }
     val subtitle = when (item) {
@@ -333,7 +333,7 @@ private fun FeaturedCard(
         Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(5.dp)) {
             StylizedTitle(item.title, 19.sp)
-            if (subtitle != null) Txt(subtitle, 10.sp, italic = true, family = FontFamily.Serif, color = Color.White.copy(alpha = 0.88f), maxLines = 1)
+            if (subtitle != null) Txt(subtitle, 12.sp, weight = FontWeight.Medium, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
         }
         Box(Modifier.fillMaxSize().border(if (selected) 2.dp else 1.dp, if (selected) ring.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.08f), shape))
         if (selected) {

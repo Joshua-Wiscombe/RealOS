@@ -61,14 +61,14 @@ fun PosterCard(
 ) {
     Focusable(
         onClick, modifier.aspectRatio(2f / 3f), onLongClick = onLongClick,
-        shape = RoundedCornerShape(10.dp), scale = 1.08f, focusRequester = focusRequester,
+        shape = Corner.card, scale = 1.08f, focusRequester = focusRequester,
     ) { focused ->
         RemoteImage(image, Modifier.fillMaxSize()) { FallbackArt(title) }
         if (focused) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.9f))))
             Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
                 Txt(title, 11.sp, weight = FontWeight.Bold, maxLines = 2, lineHeight = 13.sp)
-                if (subtitle != null) Txt(subtitle, 10.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1)
+                if (subtitle != null) Txt(subtitle, 12.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1)
             }
         }
         if (progress != null) {
@@ -109,7 +109,7 @@ fun LandscapeCard(
     badge: String? = null,
 ) {
     Column(Modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Focusable(onClick, Modifier.fillMaxWidth().aspectRatio(16f / 9f), onLongClick = onLongClick, shape = RoundedCornerShape(12.dp), scale = 1.05f) { focused ->
+        Focusable(onClick, Modifier.fillMaxWidth().aspectRatio(16f / 9f), onLongClick = onLongClick, shape = Corner.card, scale = 1.05f) { focused ->
             RemoteImage(image, Modifier.fillMaxSize()) { FallbackArt(title) }
             if (focused) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.2f)))
             // The strip along the bottom: play mark, progress, time left.
@@ -122,12 +122,12 @@ fun LandscapeCard(
             ) {
                 Ico(Icons.Filled.PlayArrow, Color.White, 18.dp)
                 if (progress != null) ProgressBar(progress, Modifier.weight(1f), height = 3.dp, color = Color.White) else Box(Modifier.weight(1f))
-                if (badge != null) Txt(badge, 11.sp, weight = FontWeight.Bold, maxLines = 1)
+                if (badge != null) Txt(badge, 12.sp, weight = FontWeight.Bold, maxLines = 1)
             }
         }
         Column(Modifier.padding(start = 3.dp)) {
             Txt(title, 12.sp, weight = FontWeight.SemiBold, maxLines = 1)
-            if (subtitle != null) Txt(subtitle, 10.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1)
+            if (subtitle != null) Txt(subtitle, 12.sp, weight = FontWeight.Medium, color = C.dim, maxLines = 1)
         }
     }
 }
@@ -143,7 +143,7 @@ fun ChannelCard(model: AppModel, channel: LiveChannel, onClick: () -> Unit, modi
         onLongClick = {
             options.show(channel.name, Option(if (favourite) "Remove from Favourites" else "Add to Favourites") { model.toggleFavourite(channel) })
         },
-        shape = RoundedCornerShape(14.dp), scale = 1.05f, color = C.panel, focusedColor = C.panelHi, focusRequester = focusRequester,
+        shape = Corner.card, scale = 1.05f, color = C.panel, focusedColor = C.panelHi, focusRequester = focusRequester,
     ) {
         Column {
             Box {
@@ -153,13 +153,12 @@ fun ChannelCard(model: AppModel, channel: LiveChannel, onClick: () -> Unit, modi
                         contentAlignment = Alignment.Center) { Ico(Icons.Filled.Star, C.gold, 11.dp) }
                 }
             }
-            Column(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Txt(channel.name, 12.sp, weight = FontWeight.SemiBold, maxLines = 1)
-                Txt(now?.title?.uppercase() ?: if (channel.number > 0) "CH ${channel.number}" else " ", 10.sp, weight = FontWeight.SemiBold, color = C.faint, maxLines = 1)
-                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.size(5.dp).background(C.gold, CircleShape))
-                    Txt("LIVE NOW", 8.sp, weight = FontWeight.Black, spacing = 1.5.sp, color = C.gold)
+            Column(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (channel.number > 0) Txt("${channel.number}", 15.sp, weight = FontWeight.Bold, family = Display, color = C.dim, maxLines = 1)
+                    Txt(channel.name, 13.sp, weight = FontWeight.SemiBold, maxLines = 1)
                 }
+                Txt(now?.title ?: " ", 12.sp, color = C.faint, maxLines = 1)
             }
         }
     }
@@ -175,21 +174,18 @@ fun CategoryTile(
     onLongClick: (() -> Unit)? = null,
     focusRequester: FocusRequester? = null,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = Corner.card
     Focusable(
         onClick, modifier.height(60.dp), onLongClick = onLongClick, shape = shape, scale = 1.04f, focusRequester = focusRequester,
-        color = if (favourite) Color(0xFF3A2D12) else C.panel, focusedColor = if (favourite) Color(0xFF4A3A16) else C.panelHi,
+        color = C.panel, focusedColor = C.panelHi,
     ) { focused ->
-        if (favourite) Box(Modifier.fillMaxSize().border(1.dp, C.gold.copy(alpha = 0.4f), shape))
         Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(3.dp, 22.dp).background(if (favourite) C.gold else C.cream.copy(alpha = 0.9f), CircleShape))
-            HSpace(11.dp)
             Column(Modifier.weight(1f)) {
-                Txt(title, 12.sp, weight = FontWeight.Bold, maxLines = 2, color = if (favourite) C.gold else Color.White, lineHeight = 14.sp)
-                if (count != null) Txt(Fmt.count(count, "title").substringBefore(' '), 10.sp, weight = FontWeight.SemiBold, color = C.faint)
+                Txt(title, 14.sp, weight = FontWeight.SemiBold, maxLines = 2, lineHeight = 16.sp)
+                if (count != null) Txt(Fmt.count(count, "title"), 12.sp, color = C.faint)
             }
             Ico(
-                if (favourite) Icons.Filled.AutoAwesome else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                if (favourite) Icons.Filled.Star else Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 if (favourite) C.gold else if (focused) Color.White else C.dim, 16.dp,
             )
         }
@@ -227,11 +223,11 @@ fun <T> MediaRow(
 
 @Composable
 fun SeeAllTile(onClick: () -> Unit, height: Dp) {
-    Focusable(onClick, Modifier.size(width = 90.dp, height = height), shape = RoundedCornerShape(12.dp),
+    Focusable(onClick, Modifier.size(width = 90.dp, height = height), shape = Corner.card,
         color = Color.White.copy(alpha = 0.05f), focusedColor = Color.White.copy(alpha = 0.14f)) {
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Ico(Icons.AutoMirrored.Filled.KeyboardArrowRight, C.gold, 22.dp)
-            Txt("See all", 11.sp, weight = FontWeight.SemiBold, color = C.gold)
+            Txt("See all", 12.sp, weight = FontWeight.SemiBold, color = C.gold)
         }
     }
 }

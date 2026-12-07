@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.realos.stream.Tab
+import app.realos.stream.ui.Corner
 import app.realos.stream.ui.C
 import app.realos.stream.ui.Focusable
 import app.realos.stream.ui.Ico
@@ -108,8 +109,8 @@ private val tiles = listOf(
     Tile("All settings", Icons.Filled.Settings) { Intent(Settings.ACTION_SETTINGS) },
 )
 
-private val PanelShape = RoundedCornerShape(28.dp)
-private val TileShape = RoundedCornerShape(16.dp)
+private val PanelShape = Corner.panel
+private val TileShape = Corner.card
 
 @Composable
 private fun QuickPanel(playing: Playing?, close: () -> Unit) {
@@ -148,11 +149,11 @@ private fun PanelTile(tile: Tile, focusRequester: FocusRequester?, close: () -> 
         focusRequester = focusRequester,
     ) { focused ->
         Column(
-            Modifier.fillMaxSize().glass(TileShape, tint = if (focused) 0.12f else 0.3f).padding(horizontal = 8.dp, vertical = 10.dp),
+            Modifier.fillMaxSize().background(Color.White.copy(alpha = if (focused) 0.14f else 0.06f), TileShape).padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Ico(tile.icon, C.gold, 24.dp)
+            Ico(tile.icon, if (focused) C.gold else C.cream, 24.dp)
             VSpace(6.dp)
             Txt(tile.label, 12.sp, weight = FontWeight.SemiBold, maxLines = 1, align = TextAlign.Center)
         }

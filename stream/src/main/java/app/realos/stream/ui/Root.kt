@@ -126,60 +126,50 @@ private fun SignIn(model: AppModel) {
         if (password.isEmpty()) uri.getQueryParameter("password")?.let { password = it }
     }
 
-    Box(Modifier.fillMaxSize().padding(top = if (launcher != null) Dims.contentTop - 10.dp else 0.dp).drawBehind {
-        drawCircle(Brush.radialGradient(listOf(C.gold.copy(alpha = 0.18f), Color.Transparent), Offset(0f, 0f), size.width * 0.45f),
-            size.width * 0.45f, Offset(0f, 0f))
-        drawCircle(Brush.radialGradient(listOf(Color(0xFF8C2E33).copy(alpha = 0.22f), Color.Transparent), Offset(size.width, size.height), size.width * 0.5f),
-            size.width * 0.5f, Offset(size.width, size.height))
-    }, contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().padding(top = if (launcher != null) Dims.contentTop - 10.dp else 0.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Wordmark(10.sp)
-            VSpace(8.dp)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Txt("New ", 32.sp, weight = FontWeight.Bold)
-                Txt("portal.", 32.sp, weight = FontWeight.Bold, italic = true, color = C.gold)
-            }
+            Wordmark(20.sp)
+            Txt("Sign in to your provider", 34.sp, weight = FontWeight.Bold, family = Display)
             VSpace(14.dp)
             Column(
                 Modifier.width(430.dp)
-                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(22.dp))
+                    .background(C.panel, Corner.panel)
                     .padding(horizontal = 26.dp, vertical = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Txt("Enter the Xtream Codes details from your IPTV provider.", 12.sp, color = C.dim)
-                Field("SERVER URL")
+                Txt("Enter the Xtream Codes details from your IPTV provider.", 13.sp, color = C.dim)
+                Field("Server address")
                 TvTextField(server, { server = it; autofill(it) }, Modifier.fillMaxWidth(), placeholder = "http://provider.example:8080",
                     keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next, onSubmit = { userReq.tryFocus() }, height = 36.dp, fontSize = 13.sp,
                     focusRequester = serverReq)
-                Field("USERNAME")
+                Field("Username")
                 TvTextField(username, { username = it }, Modifier.fillMaxWidth(), imeAction = ImeAction.Next,
                     onSubmit = { passReq.tryFocus() }, height = 36.dp, fontSize = 13.sp, focusRequester = userReq)
-                Field("PASSWORD")
+                Field("Password")
                 TvTextField(password, { password = it }, Modifier.fillMaxWidth(), password = true, imeAction = ImeAction.Go,
                     onSubmit = { connectReq.tryFocus() }, height = 36.dp, fontSize = 13.sp, focusRequester = passReq)
                 model.signInError?.let {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Ico(Icons.Filled.ErrorOutline, C.warn, 14.dp)
-                        Txt(it, 11.sp, weight = FontWeight.Medium, color = C.warn, maxLines = 2)
+                        Txt(it, 12.sp, weight = FontWeight.Medium, color = C.warn, maxLines = 2)
                     }
                 }
                 PillButton(if (busy) "Connecting…" else "Connect", ::submit, Modifier.fillMaxWidth().padding(top = 4.dp),
                     kind = Pill.Gold, height = 38.dp, enabled = !busy && server.isNotBlank(), focusRequester = connectReq)
                 Txt("Got an M3U link? Put the whole link in Server URL and the rest fills in. Your details stay on this TV.",
-                    10.sp, color = C.faint, lineHeight = 13.sp)
+                    12.sp, color = C.faint, lineHeight = 16.sp)
             }
         }
     }
 }
 
 @Composable
-private fun Field(text: String) = Txt(text, 10.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.faint, modifier = Modifier.padding(top = 2.dp))
+private fun Field(text: String) = Txt(text, 12.sp, weight = FontWeight.SemiBold, color = C.dim, modifier = Modifier.padding(top = 2.dp))
 
 @Composable
 private fun Loading(model: AppModel) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Wordmark(11.sp)
+        Wordmark(20.sp)
         VSpace(18.dp)
         Spinner(Modifier.size(34.dp))
         VSpace(18.dp)
@@ -187,7 +177,7 @@ private fun Loading(model: AppModel) {
         VSpace(8.dp)
         Txt(model.loadingStep.ifEmpty { "Loading…" }, 13.sp, weight = FontWeight.Medium, color = C.dim)
         VSpace(6.dp)
-        Txt("Big libraries take a moment the first time. After that it opens straight away.", 11.sp, color = C.faint)
+        Txt("Big libraries take a moment the first time. After that it opens straight away.", 12.sp, color = C.faint)
     }
 }
 
@@ -415,7 +405,7 @@ private fun NavPill(model: AppModel, reqs: Map<Tab, FocusRequester>, onDown: () 
         // Icons alone are hard to read from the couch, so the focused one is named underneath (RealOS labels them all).
         val label = focusedTab?.title ?: if (avatarFocused) "Profiles" else null
         if (launcher == null) Box(Modifier.height(20.dp).padding(top = 5.dp)) {
-            if (label != null) Txt(label, 10.sp, weight = FontWeight.Bold, spacing = 0.6.sp, color = C.cream, maxLines = 1)
+            if (label != null) Txt(label, 11.sp, weight = FontWeight.Bold, color = C.cream, maxLines = 1)
         }
     }
 }
@@ -437,7 +427,7 @@ private fun NavIcon(icon: ImageVector, selected: Boolean, req: FocusRequester, l
 /** RealOS's nav item: icon over its name, the current page lit in gold glass. */
 @Composable
 private fun LabelledNavIcon(icon: ImageVector, label: String, selected: Boolean, req: FocusRequester, last: Boolean, onFocus: () -> Unit, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = Corner.card
     Focusable(
         onClick, Modifier.size(width = 62.dp, height = 46.dp).then(if (last) Modifier.focusProperties { right = FocusRequester.Cancel } else Modifier),
         shape = shape, scale = 1.08f, border = null, focusRequester = req, onFocus = onFocus,
@@ -447,7 +437,7 @@ private fun LabelledNavIcon(icon: ImageVector, label: String, selected: Boolean,
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             val tint = if (focused) C.ink else if (selected) C.cream else Color.White.copy(alpha = 0.78f)
             Ico(icon, tint, 17.dp)
-            Txt(label, 10.sp, weight = if (selected || focused) FontWeight.Bold else FontWeight.Medium, color = tint, maxLines = 1)
+            Txt(label, 11.sp, weight = if (selected || focused) FontWeight.Bold else FontWeight.Medium, color = tint, maxLines = 1)
         }
     }
 }
@@ -481,12 +471,8 @@ private fun ProfilePicker(model: AppModel, memory: FocusMemory) {
 
     Layer(memory, trap = true, Modifier.background(C.bg.copy(alpha = 0.97f))) {
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            Wordmark(10.sp)
-            VSpace(8.dp)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Txt(if (naming) (if (adding) "New " else "Rename ") else "Who's ", 30.sp, weight = FontWeight.Bold)
-                Txt(if (naming) "profile." else "watching?", 30.sp, weight = FontWeight.Bold, italic = true, color = C.gold)
-            }
+            Wordmark(20.sp)
+            Txt(if (naming) (if (adding) "New profile" else "Rename profile") else "Who's watching?", 34.sp, weight = FontWeight.Bold, family = Display)
             VSpace(24.dp)
             if (naming) {
                 Avatar(editing ?: Profile("new", name.ifEmpty { "?" }, model.profiles.size), 84.dp)
@@ -523,7 +509,7 @@ private fun ProfilePicker(model: AppModel, memory: FocusMemory) {
                     }
                 }
                 VSpace(22.dp)
-                Txt("Hold OK on a profile to rename or delete it.", 11.sp, color = C.faint)
+                Txt("Hold OK on a profile to rename or delete it.", 12.sp, color = C.faint)
             }
         }
     }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -46,12 +47,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.realos.stream.AppModel
 import app.realos.stream.Phase
+import app.realos.stream.ui.Corner
 import app.realos.stream.ui.C
 import app.realos.stream.ui.ContinueWatchingSection
 import app.realos.stream.ui.Dims
 import app.realos.stream.ui.Focusable
 import app.realos.stream.ui.Ico
 import app.realos.stream.ui.Pill
+import app.realos.stream.ui.SectionHeading
 import app.realos.stream.ui.PillButton
 import app.realos.stream.ui.Txt
 import app.realos.stream.ui.VSpace
@@ -60,7 +63,7 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import java.util.Date
 
-private val CardShape = RoundedCornerShape(22.dp)
+private val CardShape = Corner.panel
 private const val WALLPAPER_MS = 30_000L
 
 /** RealOS's Home: a photo with the time on it, then Continue Watching and your apps. Search and the IPTV pages are on the nav either side. */
@@ -107,7 +110,7 @@ private fun Wallpaper() {
 @Composable
 private fun AppsShelf(apps: AppsModel, playing: Playing?) {
     Column {
-        Txt("Your apps", 19.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, modifier = Modifier.padding(start = Dims.gutter))
+        SectionHeading("Your apps", modifier = Modifier.padding(start = Dims.gutter))
         Row(verticalAlignment = Alignment.CenterVertically) {
             LazyRow(
                 Modifier.weight(1f),
@@ -153,21 +156,21 @@ fun NowPlayingCard(playing: Playing) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Box(Modifier.size(58.dp).clip(RoundedCornerShape(12.dp)).background(C.panelHi), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(58.dp).clip(Corner.small).background(C.panelHi), contentAlignment = Alignment.Center) {
                     val art = playing.art
                     if (art != null) Image(art, null, Modifier.size(58.dp), contentScale = ContentScale.Crop)
                     else Ico(Icons.Filled.MusicNote, C.gold, 28.dp)
                 }
                 Column(Modifier.weight(1f)) {
-                    Txt("NOW PLAYING · ${playing.app.uppercase()}", 10.sp, weight = FontWeight.Bold, spacing = 1.sp, color = C.gold, maxLines = 1)
+                    Txt("Playing on ${playing.app}", 12.sp, weight = FontWeight.SemiBold, color = C.dim, maxLines = 1)
                     VSpace(3.dp)
                     Txt(playing.title, 16.sp, weight = FontWeight.Bold, maxLines = 1)
                     playing.artist?.let { Txt(it, 12.sp, color = C.dim, maxLines = 1) }
                 }
             }
         }
-        Focusable({ playing.toggle() }, Modifier.size(46.dp), shape = RoundedCornerShape(23.dp), scale = 1.1f) {
-            Box(Modifier.glass(RoundedCornerShape(23.dp)).size(46.dp), contentAlignment = Alignment.Center) {
+        Focusable({ playing.toggle() }, Modifier.size(46.dp), shape = CircleShape, scale = 1.1f) {
+            Box(Modifier.glass(CircleShape).size(46.dp), contentAlignment = Alignment.Center) {
                 Ico(if (playing.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, Color.White, 24.dp)
             }
         }

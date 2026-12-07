@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.realos.stream.ui.Corner
 import app.realos.stream.ui.C
 import app.realos.stream.ui.Dims
 import app.realos.stream.ui.Focusable
@@ -163,7 +165,7 @@ fun requestHome(ctx: Context) {
 // MARK: Tiles
 
 private val TileWidth = 168.dp
-private val TileShape = RoundedCornerShape(12.dp)
+private val TileShape = Corner.card
 
 /** Hold OK on an app: move it, see its info, or uninstall it. */
 private fun appOptions(ctx: android.content.Context, apps: AppsModel, app: TvApp, options: app.realos.stream.ui.OptionsState) {
@@ -182,7 +184,7 @@ private fun appOptions(ctx: android.content.Context, apps: AppsModel, app: TvApp
     )
 }
 
-/** One app on the Apps page: its TV banner full bleed, or its icon and name on glass when it has no banner. */
+/** One app on the Apps page: its TV banner full bleed, or its icon and name on a plain tile when it has no banner. */
 @Composable
 fun AppTile(apps: AppsModel, app: TvApp, modifier: Modifier = Modifier.width(TileWidth)) {
     val ctx = LocalContext.current
@@ -199,13 +201,13 @@ fun AppTile(apps: AppsModel, app: TvApp, modifier: Modifier = Modifier.width(Til
             Image(art, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
             Column(
-                Modifier.fillMaxSize().glass(TileShape, tint = 0.3f).padding(8.dp),
+                Modifier.fillMaxSize().background(C.panel, TileShape).padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (art != null) Image(art, null, Modifier.size(40.dp))
                 VSpace(6.dp)
-                Txt(app.label, 11.sp, weight = FontWeight.SemiBold, maxLines = 1, align = TextAlign.Center)
+                Txt(app.label, 12.sp, weight = FontWeight.SemiBold, maxLines = 1, align = TextAlign.Center)
             }
         }
     }
@@ -217,7 +219,7 @@ fun AppTile(apps: AppsModel, app: TvApp, modifier: Modifier = Modifier.width(Til
 fun AppIconTile(apps: AppsModel, app: TvApp) {
     val ctx = LocalContext.current
     val options = LocalOptions.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = Corner.card
     Focusable(
         onClick = { apps.open(ctx, app) },
         onLongClick = { appOptions(ctx, apps, app, options) },
@@ -232,7 +234,7 @@ fun AppIconTile(apps: AppsModel, app: TvApp) {
         ) {
             app.icon?.let { Image(it, null, Modifier.size(34.dp)) }
             VSpace(6.dp)
-            Txt(app.label, 10.sp, weight = FontWeight.SemiBold, maxLines = 1, align = TextAlign.Center)
+            Txt(app.label, 12.sp, weight = FontWeight.SemiBold, maxLines = 1, align = TextAlign.Center)
         }
     }
 }

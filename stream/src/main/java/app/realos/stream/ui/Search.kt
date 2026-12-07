@@ -100,7 +100,7 @@ fun SearchPage(model: AppModel) {
                 TvTextField(
                     query, { query = it }, Modifier.weight(1f),
                     placeholder = scope.prompt, imeAction = ImeAction.Search, leading = Icons.Filled.Search,
-                    height = 40.dp, shape = RoundedCornerShape(14.dp),
+                    height = 40.dp, shape = Corner.card,
                 )
                 if (typed) CircleIconButton(Icons.Filled.Close, { query = "" }, size = 32.dp)
                 HSpace(6.dp)
@@ -128,11 +128,7 @@ fun SearchPage(model: AppModel) {
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "heading") {
-            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Txt(heading, 19.sp, weight = FontWeight.Bold, color = C.dim, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                if (typed) Txt("$count match${if (count == 1) "" else "es"}", 11.sp, weight = FontWeight.SemiBold, color = C.faint,
-                    modifier = Modifier.padding(bottom = 3.dp))
-            }
+            SectionHeading(heading, if (typed) "$count match${if (count == 1) "" else "es"}" else null, Modifier.padding(top = 4.dp))
         }
         if (count == 0) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "empty") {
@@ -149,32 +145,14 @@ fun SearchPage(model: AppModel) {
     }
 }
 
-/** Each genre in its own lettering. */
-private class GenreStyle(val family: FontFamily, val weight: FontWeight, val size: Int, val italic: Boolean = false, val spacing: Float = 0f)
-
-private fun style(g: Genre) = when (g) {
-    Genre.ACTION -> GenreStyle(FontFamily.SansSerif, FontWeight.Black, 22, italic = true, spacing = 0.5f)
-    Genre.DRAMA -> GenreStyle(FontFamily.Serif, FontWeight.Normal, 21, spacing = 4f)
-    Genre.COMEDY -> GenreStyle(FontFamily.SansSerif, FontWeight.Black, 25, spacing = -1f)
-    Genre.THRILLER -> GenreStyle(FontFamily.Serif, FontWeight.SemiBold, 24, italic = true)
-    Genre.SCIFI -> GenreStyle(FontFamily.SansSerif, FontWeight.ExtraLight, 20, spacing = 5f)
-    Genre.ROMANCE -> GenreStyle(FontFamily.Cursive, FontWeight.Bold, 26)
-    Genre.HORROR -> GenreStyle(FontFamily.Serif, FontWeight.Black, 20, spacing = 3f)
-    Genre.FAMILY -> GenreStyle(FontFamily.Cursive, FontWeight.Normal, 25)
-    Genre.ANIMATION -> GenreStyle(FontFamily.SansSerif, FontWeight.ExtraBold, 20, italic = true)
-    Genre.DOCUMENTARY -> GenreStyle(FontFamily.Monospace, FontWeight.SemiBold, 15)
-}
-
 @Composable
 private fun GenreTile(genre: Genre, selected: Boolean, onClick: () -> Unit) {
-    val s = style(genre)
     Focusable(
-        onClick, Modifier.size(width = 150.dp, height = 70.dp), shape = RoundedCornerShape(18.dp), scale = 1.06f,
+        onClick, Modifier.size(width = 150.dp, height = 70.dp), shape = Corner.card, scale = 1.06f,
         color = if (selected) C.cream else C.panel, focusedColor = if (selected) Color.White else C.panelHi,
     ) {
         Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-            Txt(genre.label, s.size.sp, weight = s.weight, family = s.family, italic = s.italic, spacing = s.spacing.sp,
-                color = if (selected) C.ink else C.cream, maxLines = 1)
+            Txt(genre.label, 24.sp, weight = FontWeight.Bold, family = Display, color = if (selected) C.ink else C.cream, maxLines = 1)
         }
     }
 }

@@ -57,6 +57,8 @@ import app.realos.stream.AppModel
 import app.realos.stream.data.Fmt
 import app.realos.stream.data.MediaRef
 import app.realos.stream.data.PlayRequest
+import app.realos.stream.ui.Corner
+import app.realos.stream.ui.Display
 import app.realos.stream.ui.C
 import app.realos.stream.ui.CircleIconButton
 import app.realos.stream.ui.FocusMemory
@@ -218,7 +220,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest, memory: FocusMemory) {
         engine.error?.let { message ->
             Column(
                 Modifier.align(Alignment.Center).widthIn(max = 420.dp)
-                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(22.dp)).padding(28.dp),
+                    .background(Color.Black.copy(alpha = 0.78f), Corner.panel).padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -259,9 +261,9 @@ private fun Controls(
         ) {
             if (duration > 0) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Txt(Fmt.clock(position / 1000), 11.sp, weight = FontWeight.SemiBold, color = C.dim)
+                    Txt(Fmt.clock(position / 1000), 15.sp, weight = FontWeight.SemiBold, family = Display, color = C.dim)
                     ProgressBar(position.toFloat() / duration, Modifier.weight(1f), height = 4.dp)
-                    Txt("-" + Fmt.clock((duration - position) / 1000), 11.sp, weight = FontWeight.SemiBold, color = C.dim)
+                    Txt("-" + Fmt.clock((duration - position) / 1000), 15.sp, weight = FontWeight.SemiBold, family = Display, color = C.dim)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
